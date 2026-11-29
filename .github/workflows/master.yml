@@ -1,35 +1,53 @@
-name: 🚀 DEPLOYING OUR WEBSITE ON PUSH VIA FTP WOHOOOUU!
+name: Deploy ias-insat.ieee.tn (static export via FTP)
 
 on:
   push:
     branches:
       - master
-      
+  # Rebuild every 3 days: refreshes content from Supabase and keeps the free project awake
+  schedule:
+    - cron: '0 6 */3 * *'
+  # Manual "Run workflow" button (e.g. right after editing content in Supabase)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
 
 jobs:
   web-deploy:
-    name: 🎉 Deploy
+    name: Build & deploy
     runs-on: ubuntu-latest
 
     steps:
-      - name: 🚚 Get latest code
-        uses: actions/checkout@v2
+      - name: Get latest code
+        uses: actions/checkout@v4
 
-      - name: Use Node.js 16
-        uses: actions/setup-node@v2-beta
+      - name: Use Node.js 22
+        uses: actions/setup-node@v4
         with:
-          node-version: '16.13.1'
+          node-version: '22'
+          cache: 'npm'
 
-      - name: 🔨 Build Project
-        run: |
-          npm install
-          npm run build
-          
-      - name: 📂 deploy in ftp server
-        uses: SamKirkland/FTP-Deploy-Action@4.2.0
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build static site
+        run: npm run build
+        env:
+          # Public by design (shipped to browsers, protected by Supabase RLS)
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+          NEXT_TELEMETRY_DISABLED: 1
+
+      - name: Deploy to FTP server
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
           server: ftp.smart-sfax.org
           username: ${{ secrets.ftp_username }}
           password: ${{ secrets.ftp_password }}
-          local-dir: ./build/
+          local-dir: ./out/
           server-dir: /ias-insat.ieee.tn/

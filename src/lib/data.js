@@ -1,4 +1,6 @@
-import { unstable_cache } from 'next/cache';
+// Static export: these run once at build time (GitHub Actions) and are baked into the HTML.
+// React cache() dedupes calls made by several pages during the same build.
+import { cache } from 'react';
 import { createPublicClient } from '@/lib/supabase/server';
 import { ALL_EVENTS, GALLERY_PHOTOS } from '@/lib/catalogData';
 import {
@@ -16,7 +18,7 @@ function getInitials(name = '') {
     .join('');
 }
 
-export const getPublicEvents = unstable_cache(
+export const getPublicEvents = cache(
   async () => {
     const supabase = createPublicClient();
     if (!supabase) return ALL_EVENTS;
@@ -62,12 +64,10 @@ export const getPublicEvents = unstable_cache(
     } catch {
       return ALL_EVENTS;
     }
-  },
-  ['public-events'],
-  { revalidate: 60, tags: ['events', 'photos'] }
+  }
 );
 
-export const getPublicFeaturedEvents = unstable_cache(
+export const getPublicFeaturedEvents = cache(
   async () => {
     const events = await getPublicEvents();
     const withPhotos = events.filter((e) => e.photos && e.photos.length > 0);
@@ -88,12 +88,10 @@ export const getPublicFeaturedEvents = unstable_cache(
         alt: `${e.title} — IEEE IAS INSAT`,
       },
     }));
-  },
-  ['public-featured-events'],
-  { revalidate: 60, tags: ['events', 'photos'] }
+  }
 );
 
-export const getPublicOfficers = unstable_cache(
+export const getPublicOfficers = cache(
   async () => {
     const supabase = createPublicClient();
     if (!supabase) {
@@ -157,12 +155,10 @@ export const getPublicOfficers = unstable_cache(
         previous: PREVIOUS_BOARD_2025_2026,
       };
     }
-  },
-  ['public-officers'],
-  { revalidate: 60, tags: ['officers', 'photos'] }
+  }
 );
 
-export const getPublicGalleryPhotos = unstable_cache(
+export const getPublicGalleryPhotos = cache(
   async () => {
     const supabase = createPublicClient();
     if (!supabase) return GALLERY_PHOTOS;
@@ -194,7 +190,5 @@ export const getPublicGalleryPhotos = unstable_cache(
     } catch {
       return GALLERY_PHOTOS;
     }
-  },
-  ['public-gallery'],
-  { revalidate: 60, tags: ['photos'] }
+  }
 );
