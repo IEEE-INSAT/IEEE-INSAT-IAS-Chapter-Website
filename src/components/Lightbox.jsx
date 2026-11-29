@@ -1,0 +1,104 @@
+'use client';
+
+import { useEffect } from 'react';
+import { ChevronLeft, ChevronRight, X } from 'lucide-react';
+import { resolveImageUrl } from '@/lib/media';
+import styles from './Lightbox.module.scss';
+
+export default function Lightbox({ photos, activeIndex, onClose, onNavigate }) {
+  const isOpen = activeIndex !== null && activeIndex >= 0 && activeIndex < photos.length;
+  const current = isOpen ? photos[activeIndex] : null;
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        onClose();
+      } else if (event.key === 'ArrowRight' && photos.length > 1) {
+        onNavigate((activeIndex + 1) % photos.length);
+      } else if (event.key === 'ArrowLeft' && photos.length > 1) {
+        onNavigate((activeIndex - 1 + photos.length) % photos.length);
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [isOpen, activeIndex, photos.length, onClose, onNavigate]);
+
+  if (!isOpen || !current) return null;
+
+  // Strictly requests the 1600px resolution ONLY when opened in Lightbox
+  const fullSrc = resolveImageUrl(current.media, 1600);
+
+  return (
+    <div
+      className={styles.backdrop}
+      role="dialog"
+      aria-modal="true"
+      aria-label={current.caption || current.media?.alt || 'Image viewer'}
+      onClick={onClose}
+    >
+      <div className={styles.stage} onClick={(e) => e.stopPropagation()}>
+        <div className={styles.topBar}>
+          <span className={styles.counter}>
+            {activeIndex + 1} / {photos.length}
+          </span>
+          <button
+            type="button"
+            onClick={onClose}
+            className={styles.closeBtn}
+            aria-label="Close lightbox"
+          >
+            <X size={20} aria-hidden="true" />
+          </button>
+        </div>
+
+        <div className={styles.imageFrame}>
+          {photos.length > 1 && (
+            <button
+              type="button"
+              onClick={() => onNavigate((activeIndex - 1 + photos.length) % photos.length)}
+              className={`${styles.navBtn} ${styles.prevBtn}`}
+              aria-label="Previous photo"
+            >
+              <ChevronLeft size={22} aria-hidden="true" />
+            </button>
+          )}
+
+          {fullSrc && (
+            <img
+              src={fullSrc}
+              alt={current.media?.alt || current.caption || 'IEEE IAS INSAT photo'}
+              className={styles.fullImage}
+            />
+          )}
+
+          {photos.length > 1 && (
+            <button
+              type="button"
+              onClick={() => onNavigate((activeIndex + 1) % photos.length)}
+              className={`${styles.navBtn} ${styles.nextBtn}`}
+              aria-label="Next photo"
+            >
+              <ChevronRight size={22} aria-hidden="true" />
+            </button>
+          )}
+        </div>
+
+        {(current.caption || current.date) && (
+          <div className={styles.captionBar}>
+            <p className={styles.caption}>{current.caption}</p>
+            {current.date && <span className={styles.date}>{current.date}</span>}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

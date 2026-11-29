@@ -1,0 +1,200 @@
+import { unstable_cache } from 'next/cache';
+import { createPublicClient } from '@/lib/supabase/server';
+import { ALL_EVENTS, GALLERY_PHOTOS } from '@/lib/catalogData';
+import {
+  EXECUTIVE_BOARD_2026_2027,
+  FEATURED_EVENTS,
+  PREVIOUS_BOARD_2025_2026,
+} from '@/lib/siteData';
+
+function getInitials(name = '') {
+  return name
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((p) => p[0]?.toUpperCase() || '')
+    .join('');
+}
+
+export const getPublicEvents = unstable_cache(
+  async () => {
+    const supabase = createPublicClient();
+    if (!supabase) return ALL_EVENTS;
+
+    try {
+      const [{ data: events, error: evErr }, { data: photos, error: phErr }] =
+        await Promise.all([
+          supabase
+            .from('events')
+            .select('id, slug, title, event_date, category, location, description, source_url, featured')
+            .order('event_date', { ascending: false, nullsFirst: false }),
+          supabase
+            .from('photos')
+            .select('id, source, path, alt_text, event_id')
+            .not('event_id', 'is', null),
+        ]);
+
+      if (evErr || !events || events.length === 0) {
+        return ALL_EVENTS;
+      }
+
+      const photoMap = new Map();
+      if (!phErr && Array.isArray(photos)) {
+        for (const ph of photos) {
+          const arr = photoMap.get(ph.event_id) || [];
+          arr.push(ph.path);
+          photoMap.set(ph.event_id, arr);
+        }
+      }
+
+      return events.map((ev) => ({
+        id: ev.slug || ev.id,
+        dbId: ev.id,
+        title: ev.title,
+        date: ev.event_date || '',
+        category: ev.category,
+        location: ev.location || '',
+        description: ev.description || '',
+        sourceUrl: ev.source_url || '',
+        featured: Boolean(ev.featured),
+        photos: photoMap.get(ev.id) || [],
+      }));
+    } catch {
+      return ALL_EVENTS;
+    }
+  },
+  ['public-events'],
+  { revalidate: 60, tags: ['events', 'photos'] }
+);
+
+export const getPublicFeaturedEvents = unstable_cache(
+  async () => {
+    const events = await getPublicEvents();
+    const withPhotos = events.filter((e) => e.photos && e.photos.length > 0);
+    if (withPhotos.length === 0) return FEATURED_EVENTS;
+
+    return withPhotos.slice(0, 6).map((e) => ({
+      id: e.id,
+      title: e.title,
+      date: e.date,
+      category: e.category,
+      location: e.location || 'INSAT, Tunis',
+      description: e.description,
+      media: {
+        source: e.photos[0].startsWith('http') || !e.photos[0].startsWith('/')
+          ? 'cloudinary'
+          : 'local',
+        path: e.photos[0],
+        alt: `${e.title} — IEEE IAS INSAT`,
+      },
+    }));
+  },
+  ['public-featured-events'],
+  { revalidate: 60, tags: ['events', 'photos'] }
+);
+
+export const getPublicOfficers = unstable_cache(
+  async () => {
+    const supabase = createPublicClient();
+    if (!supabase) {
+      return {
+        current: EXECUTIVE_BOARD_2026_2027,
+        previous: PREVIOUS_BOARD_2025_2026,
+      };
+    }
+
+    try {
+      const [{ data: officers, error: offErr }, { data: photos }] = await Promise.all([
+        supabase
+          .from('officers')
+          .select('id, name, role, short_role, mandate, display_order, is_current')
+          .order('display_order', { ascending: true }),
+        supabase
+          .from('photos')
+          .select('id, source, path, alt_text, officer_id')
+          .eq('section', 'officer'),
+      ]);
+
+      if (offErr || !officers || officers.length === 0) {
+        return {
+          current: EXECUTIVE_BOARD_2026_2027,
+          previous: PREVIOUS_BOARD_2025_2026,
+        };
+      }
+
+      const photoByOfficer = new Map(
+        (photos || []).filter((p) => p.officer_id).map((p) => [p.officer_id, p])
+      );
+
+      const current = officers
+        .filter((o) => o.is_current)
+        .map((o) => {
+          const ph = photoByOfficer.get(o.id);
+          return {
+            id: o.id,
+            name: o.name,
+            role: o.role,
+            shortRole: o.short_role,
+            initials: getInitials(o.name),
+            mandate: o.mandate,
+            media: ph
+              ? { source: ph.source, path: ph.path, alt: ph.alt_text || `${o.name} — ${o.role}` }
+              : { source: 'cloudinary', path: null, alt: `${o.name} — ${o.role}` },
+          };
+        });
+
+      const previous = officers
+        .filter((o) => !o.is_current)
+        .map((o) => ({ id: o.id, name: o.name, role: o.role, mandate: o.mandate }));
+
+      return {
+        current: current.length > 0 ? current : EXECUTIVE_BOARD_2026_2027,
+        previous: previous.length > 0 ? previous : PREVIOUS_BOARD_2025_2026,
+      };
+    } catch {
+      return {
+        current: EXECUTIVE_BOARD_2026_2027,
+        previous: PREVIOUS_BOARD_2025_2026,
+      };
+    }
+  },
+  ['public-officers'],
+  { revalidate: 60, tags: ['officers', 'photos'] }
+);
+
+export const getPublicGalleryPhotos = unstable_cache(
+  async () => {
+    const supabase = createPublicClient();
+    if (!supabase) return GALLERY_PHOTOS;
+
+    try {
+      const { data: photos, error } = await supabase
+        .from('photos')
+        .select('id, source, path, alt_text, caption, section, category, taken_date')
+        .in('section', ['about', 'activities', 'bootcamp', 'visits', 'gallery', 'event'])
+        .order('taken_date', { ascending: false, nullsFirst: false })
+        .order('created_at', { ascending: false });
+
+      if (error || !photos || photos.length === 0) {
+        return GALLERY_PHOTOS;
+      }
+
+      return photos.map((p) => ({
+        id: p.id,
+        section: p.section || 'activities',
+        category: p.category || 'events',
+        caption: p.caption || p.alt_text || 'IEEE IAS INSAT',
+        date: p.taken_date || '',
+        media: {
+          source: p.source,
+          path: p.path,
+          alt: p.alt_text || p.caption || 'IEEE IAS INSAT',
+        },
+      }));
+    } catch {
+      return GALLERY_PHOTOS;
+    }
+  },
+  ['public-gallery'],
+  { revalidate: 60, tags: ['photos'] }
+);

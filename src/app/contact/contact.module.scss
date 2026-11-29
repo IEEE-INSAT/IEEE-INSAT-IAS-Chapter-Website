@@ -1,0 +1,220 @@
+@use '../../styles/tokens' as *;
+
+.page {
+  background: #070a09;
+  color: #ffffff;
+}
+
+.section {
+  padding-block: 4rem 5rem;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 3.5rem;
+
+  @media (min-width: $bp-lg) {
+    grid-template-columns: 0.85fr 1.15fr;
+    gap: 4.5rem;
+    align-items: start;
+  }
+}
+
+.eyebrow {
+  display: inline-block;
+  font-family: var(--font-nav), system-ui, sans-serif;
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #00964d;
+  margin-bottom: 0.55rem;
+}
+
+.heading {
+  font-family: var(--font-display), Georgia, serif;
+  font-size: clamp(1.65rem, 3vw, 2.2rem);
+  font-weight: 700;
+  margin-bottom: 1.5rem;
+}
+
+.infoList {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  margin-bottom: 2rem;
+}
+
+.infoItem {
+  padding-block: 1.15rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+
+  dt {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.74rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.48);
+    margin-bottom: 0.3rem;
+  }
+
+  dd {
+    font-size: 0.96rem;
+    color: rgba(255, 255, 255, 0.88);
+  }
+
+  a {
+    transition: color 0.2s ease;
+
+    &:hover {
+      color: #00964d;
+    }
+  }
+}
+
+.extLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.socials {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 40px;
+    padding: 0.45rem 0.95rem;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.02);
+    font-family: var(--font-nav), system-ui, sans-serif;
+    font-size: 0.86rem;
+    color: rgba(255, 255, 255, 0.82);
+    transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+
+    &:hover {
+      border-color: #00964d;
+      background: rgba(0, 150, 77, 0.14);
+      color: #ffffff;
+    }
+  }
+}
+
+.formCol {
+  padding: 1.75rem;
+  border-radius: 12px;
+  background: #0f1512;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+
+  @media (min-width: $bp-md) {
+    padding: 2.25rem;
+  }
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+.fieldRow {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.15rem;
+
+  @media (min-width: $bp-sm) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+
+  label {
+    font-family: var(--font-nav), system-ui, sans-serif;
+    font-size: 0.84rem;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.8);
+  }
+
+  input,
+  select,
+  textarea {
+    width: 100%;
+    padding: 0.72rem 0.9rem;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: #080c0a;
+    color: #ffffff;
+    font-family: var(--font-body), system-ui, sans-serif;
+    font-size: 0.92rem;
+    transition: border-color 0.2s ease;
+
+    &:focus {
+      outline: none;
+      border-color: #00964d;
+    }
+
+    &::placeholder {
+      color: rgba(255, 255, 255, 0.35);
+    }
+  }
+
+  textarea {
+    resize: vertical;
+    min-height: 120px;
+  }
+}
+
+.error {
+  font-size: 0.8rem;
+  color: #f87171;
+}
+
+.submitBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: fit-content;
+  min-height: 46px;
+  padding: 0.68rem 1.4rem;
+  border-radius: 8px;
+  border: none;
+  background: #00964d;
+  color: #ffffff;
+  font-family: var(--font-nav), system-ui, sans-serif;
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+
+  &:hover {
+    background: #007d40;
+  }
+}
+
+.confirmMsg {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  border: 1px solid rgba(0, 150, 77, 0.45);
+  background: rgba(0, 150, 77, 0.12);
+  font-size: 0.86rem;
+  color: rgba(255, 255, 255, 0.9);
+
+  svg {
+    color: #00964d;
+    flex-shrink: 0;
+  }
+}

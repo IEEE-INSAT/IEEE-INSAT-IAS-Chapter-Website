@@ -1,0 +1,53 @@
+@use '../styles/tokens' as *;
+
+.header {
+  padding-top: calc(#{$nav-height} + 3.25rem);
+  padding-bottom: 3.5rem;
+  background: #070a09;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.inner {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.eyebrow {
+  font-family: var(--font-nav), system-ui, sans-serif;
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.56);
+  margin-bottom: 0.9rem;
+}
+
+.title {
+  font-family: var(--font-display), Georgia, serif;
+  font-size: clamp(2.4rem, 5.5vw, 4.25rem);
+  font-weight: 700;
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+  margin-bottom: 1.15rem;
+}
+
+.accent {
+  color: #00964d;
+}
+
+.hairline {
+  width: min(100%, 340px);
+  height: 1px;
+  background: linear-gradient(90deg, #00964d 0%, rgba(255, 255, 255, 0.16) 100%);
+  margin-bottom: 1.35rem;
+}
+
+.description {
+  max-width: 640px;
+  font-family: var(--font-body), system-ui, sans-serif;
+  font-size: clamp(0.95rem, 1.5vw, 1.04rem);
+  line-height: 1.72;
+  color: rgba(255, 255, 255, 0.68);
+}

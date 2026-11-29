@@ -1,0 +1,555 @@
+@use '../styles/tokens' as *;
+
+@keyframes steamBillow {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 0) scale(0.15);
+  }
+  16% {
+    opacity: 0.72;
+    transform: translate(calc(-50% - 3px), -6px) scale(0.55);
+  }
+  58% {
+    opacity: 0.42;
+    transform: translate(
+        calc(-50% + var(--drift-x, -16px) * 0.65),
+        calc(var(--drift-y, -28px) * 0.65)
+      )
+      scale(calc(var(--scale-end, 1.65) * 0.8));
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--drift-x, -16px)), var(--drift-y, -28px))
+      scale(var(--scale-end, 1.65));
+  }
+}
+
+@keyframes drawSinusoid {
+  from {
+    stroke-dashoffset: 80;
+    opacity: 0.35;
+  }
+  to {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+.header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
+  height: $nav-height;
+  border-radius: 0;
+  z-index: 100;
+  overflow: visible;
+  background: transparent;
+  border-bottom: 1px solid transparent;
+  transition:
+    background-color 0.28s ease,
+    border-color 0.28s ease,
+    backdrop-filter 0.28s ease;
+
+  &.scrolled {
+    background: rgba(6, 10, 8, 0.86);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  }
+}
+
+.inner {
+  width: 100%;
+  max-width: $container-max;
+  margin-inline: auto;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  padding-top: 24px;
+  padding-inline: 1.25rem;
+  gap: 1rem;
+  overflow: visible;
+
+  @media (min-width: $bp-md) {
+    padding-inline: clamp(1.75rem, 3vw, 3.25rem);
+  }
+}
+
+// Left logo group
+.brandGroup {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-shrink: 0;
+}
+
+.brandDivider {
+  width: 1px;
+  height: 22px;
+  background: rgba(255, 255, 255, 0.2);
+  flex-shrink: 0;
+}
+
+.brandLink {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 6px;
+
+  &:focus-visible {
+    outline: 2px solid #00964d;
+    outline-offset: 4px;
+  }
+}
+
+.insatLogo {
+  height: 28px;
+  width: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.28));
+  transition: filter 220ms ease;
+
+  &:hover {
+    filter: drop-shadow(0 0 12px rgba(255, 255, 255, 0.5)) brightness(1.06);
+  }
+
+  @media (min-width: $bp-md) {
+    height: 32px;
+  }
+}
+
+.iasLogo {
+  height: 38px;
+  width: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 0 10px rgba(0, 150, 77, 0.58));
+  transition: filter 220ms ease;
+
+  &:hover {
+    filter: drop-shadow(0 0 14px rgba(0, 150, 77, 0.82)) brightness(1.06);
+  }
+
+  @media (min-width: $bp-md) {
+    height: 44px;
+  }
+}
+
+// Right-aligned desktop nav
+.desktopNav {
+  display: none;
+  margin-left: auto;
+  align-items: center;
+  gap: 0.4rem;
+  overflow: visible;
+
+  @media (min-width: $bp-md) {
+    display: flex;
+  }
+
+  @media (min-width: $bp-lg) {
+    gap: 0.65rem;
+  }
+}
+
+.navLink {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-family: var(--font-nav), system-ui, -apple-system, sans-serif;
+  font-size: 0.87rem;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  color: rgba(255, 255, 255, 0.72);
+  white-space: nowrap;
+  overflow: visible;
+  transition: color 0.2s ease, background-color 0.2s ease;
+
+  &:hover {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.06);
+  }
+
+  &:focus-visible {
+    outline: 2px solid #00964d;
+    outline-offset: 3px;
+  }
+
+  &.active {
+    color: #ffffff;
+    font-weight: 600;
+  }
+}
+
+// Miniature IAS damped-sinusoid active indicator underneath active nav link
+.activeWave {
+  position: absolute;
+  left: 50%;
+  top: calc(100% - 1px);
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  filter: drop-shadow(0 0 6px rgba(0, 150, 77, 0.55));
+}
+
+.waveStroke {
+  stroke-dasharray: 80;
+  stroke-dashoffset: 0;
+  animation: drawSinusoid 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+// 1. Clean outlined rectangle for Bootcamp (matching the 8px nav hover rectangle — NO chimney)
+.bootcampPill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: 0.4rem;
+  padding: 6px 14px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: rgba(255, 255, 255, 0.88);
+  font-family: var(--font-nav), system-ui, -apple-system, sans-serif;
+  font-size: 0.85rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease,
+    color 0.2s ease;
+
+  &:hover {
+    border-color: #00964d;
+    color: #ffffff;
+    background: rgba(0, 150, 77, 0.14);
+  }
+
+  &:focus-visible {
+    outline: 2px solid #00964d;
+    outline-offset: 3px;
+  }
+}
+
+.bootcampActive {
+  border-color: #00964d;
+  color: #ffffff;
+  font-weight: 600;
+  background: rgba(0, 150, 77, 0.14);
+}
+
+// 2. Visits button — Effect 1 (matching 8px rectangle; 3-stage bottom-to-top fill -> chimney -> smoke on .isActive)
+.visitsBtn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: 0.35rem;
+  padding: 6px 15px;
+  border-radius: 8px;
+  border: 1px solid rgba(0, 150, 77, 0.45);
+  background: rgba(255, 255, 255, 0.03);
+  color: rgba(255, 255, 255, 0.85);
+  font-family: var(--font-nav), system-ui, -apple-system, sans-serif;
+  font-size: 0.85rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  overflow: visible;
+  transition:
+    border-color 0.22s ease,
+    background-color 0.22s ease,
+    color 0.22s ease,
+    box-shadow 0.28s ease;
+
+  &:hover {
+    border-color: rgba(0, 150, 77, 0.85);
+    color: #ffffff;
+    background: rgba(0, 150, 77, 0.08);
+  }
+
+  &:focus-visible {
+    outline: 2px solid #00964d;
+    outline-offset: 3px;
+  }
+}
+
+.visitsLabel {
+  position: relative;
+  z-index: 2;
+}
+
+// Stage 1: overflow-hidden inner clip matching 8px rectangle + clean bottom-to-top green fill
+.fillClip {
+  position: absolute;
+  inset: -1px;
+  border-radius: 8px;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.fillLayer {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #00ab58 0%, #00964d 65%, #007d40 100%);
+  transform: translateY(102%);
+  // Reverse exit order #3: drains down after chimney retracts (delay 150ms)
+  transition: transform 240ms cubic-bezier(0.4, 0, 0.2, 1) 150ms;
+  will-change: transform;
+}
+
+// Stage 2: sculpted industrial chimney perched on top-right
+.smokestack {
+  position: absolute;
+  right: 8px;
+  bottom: calc(100% - 3px);
+  width: 24px;
+  height: 22px;
+  pointer-events: none;
+  overflow: visible;
+  z-index: 3;
+}
+
+.chimneySvg {
+  display: block;
+  width: 24px;
+  height: 22px;
+  overflow: visible;
+  transform-origin: bottom center;
+  transform: scaleY(0);
+  // Reverse exit order #2: retracts down after smoke begins fading (delay 50ms)
+  transition: transform 200ms cubic-bezier(0.4, 0, 0.2, 1) 50ms;
+  will-change: transform;
+}
+
+// Stage 3: plume emitter anchored at top center of chimney
+.plumeEmitter {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  overflow: visible;
+  opacity: 0;
+  // Reverse exit order #1: smoke fades out first immediately (delay 0ms)
+  transition: opacity 150ms ease 0ms;
+}
+
+.steamPuff {
+  position: absolute;
+  left: 0;
+  top: -3px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 40% 40%,
+    rgba(235, 242, 239, 0.92) 0%,
+    rgba(195, 208, 202, 0.62) 48%,
+    rgba(160, 175, 168, 0) 100%
+  );
+  filter: blur(1.4px);
+  opacity: 0;
+  transform: scale(0.15);
+  animation-name: steamBillow;
+  animation-duration: 2.5s;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  animation-fill-mode: both;
+  will-change: transform, opacity;
+}
+
+// Active (.isActive) forward 3-stage choreography: Fill (0ms) -> Chimney (240ms) -> Smoke (430ms)
+.isActive {
+  color: #ffffff;
+  font-weight: 600;
+  border-color: #00964d;
+  box-shadow: 0 4px 16px rgba(0, 150, 77, 0.42);
+
+  .fillLayer {
+    transform: translateY(0%);
+    transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1) 0ms;
+  }
+
+  .chimneySvg {
+    transform: scaleY(1);
+    transition: transform 230ms cubic-bezier(0.34, 1.38, 0.64, 1) 240ms;
+  }
+
+  .plumeEmitter {
+    opacity: 1;
+    transition: opacity 220ms ease 430ms;
+  }
+}
+
+// Mobile trigger & dropdown (< 768px)
+.menuButton {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.04);
+  color: #ffffff;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+
+  &:hover {
+    border-color: #00964d;
+    background: rgba(0, 150, 77, 0.12);
+  }
+
+  &:focus-visible {
+    outline: 2px solid #00964d;
+    outline-offset: 3px;
+  }
+
+  @media (min-width: $bp-md) {
+    display: none;
+  }
+}
+
+.mobileDrawer {
+  position: absolute;
+  top: $nav-height;
+  left: 0;
+  right: 0;
+  background: rgba(6, 10, 8, 0.94);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+  max-height: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: max-height 0.26s ease, opacity 0.2s ease;
+
+  &.drawerOpen {
+    max-height: 440px;
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  @media (min-width: $bp-md) {
+    display: none;
+  }
+}
+
+.mobileNav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding-block: 0.9rem 1.25rem;
+}
+
+.mobileLink {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  padding: 0.6rem 0.9rem;
+  border-radius: 8px;
+  font-family: var(--font-nav), system-ui, sans-serif;
+  font-size: 0.92rem;
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.76);
+  transition: background-color 0.2s ease, color 0.2s ease;
+
+  &:hover {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.06);
+  }
+
+  &:focus-visible {
+    outline: 2px solid #00964d;
+    outline-offset: 2px;
+  }
+}
+
+.mobileActive {
+  color: #ffffff;
+  font-weight: 600;
+  background: rgba(0, 150, 77, 0.12);
+}
+
+.mobileBootcamp,
+.mobileVisits {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  margin-top: 0.35rem;
+  border-radius: 8px;
+  font-family: var(--font-nav), system-ui, sans-serif;
+  font-size: 0.92rem;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.88);
+  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.mobileBootcamp {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+
+  &:hover {
+    border-color: #00964d;
+    color: #ffffff;
+    background: rgba(0, 150, 77, 0.14);
+  }
+}
+
+.mobileVisits {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(0, 150, 77, 0.45);
+
+  &:hover {
+    border-color: #00964d;
+    color: #ffffff;
+    background: rgba(0, 150, 77, 0.12);
+  }
+}
+
+.mobileVisitsActive {
+  color: #ffffff;
+  font-weight: 600;
+  border-color: #00964d;
+  background: linear-gradient(180deg, #00ab58 0%, #00964d 65%, #007d40 100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .steamPuff {
+    animation: none !important;
+    opacity: 0 !important;
+  }
+
+  .waveStroke {
+    animation: none !important;
+  }
+
+  .fillLayer,
+  .chimneySvg,
+  .plumeEmitter,
+  .header,
+  .insatLogo,
+  .iasLogo,
+  .navLink,
+  .bootcampPill,
+  .visitsBtn,
+  .menuButton,
+  .mobileDrawer,
+  .mobileLink,
+  .mobileBootcamp,
+  .mobileVisits {
+    transition: none !important;
+  }
+}
