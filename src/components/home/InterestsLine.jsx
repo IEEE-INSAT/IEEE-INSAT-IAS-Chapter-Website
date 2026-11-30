@@ -431,7 +431,7 @@ export default function InterestsLine() {
                   <path d={CARD_WAVE} pathLength="1" />
                 </svg>
                 <div className={styles.cardTop}>
-                  <IconPlate icon={Icon} size={60} iconSize={26} className={styles.iconBox} />
+                  <IconPlate icon={Icon} size={70} iconSize={30} className={styles.iconBox} />
                 </div>
                 <h3 className={styles.title}>{domain.title}</h3>
                 <p className={styles.desc}>{domain.description}</p>

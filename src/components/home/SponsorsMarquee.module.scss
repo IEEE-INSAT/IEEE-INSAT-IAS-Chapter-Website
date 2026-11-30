@@ -49,21 +49,21 @@
   flex-direction: column;
   align-items: center;
   gap: 0.85rem;
-  width: clamp(150px, 15vw, 210px);
+  width: clamp(170px, 16.5vw, 240px);
   padding-inline: 1rem;
 }
 
 .logoBox {
   position: relative;
   display: block;
-  height: 54px;
+  height: 64px;
 }
 
 .sizer {
   display: block;
   height: 100%;
   width: auto;
-  max-width: 170px;
+  max-width: 200px;
   object-fit: contain;
   // The visible white logo. Its halo is static, so it is painted once and cached
   // instead of being recomputed around the moving shine. (0.38 × 0.58 opacity ≈ the
@@ -126,7 +126,7 @@
 
 .name {
   font-family: var(--font-label), sans-serif;
-  font-size: 0.8rem;
+  font-size: 0.86rem;
   letter-spacing: 0.01em;
   text-align: center;
   color: rgba(255, 255, 255, 0.42);
@@ -165,7 +165,7 @@
   }
 
   .sizer {
-    max-width: 220px;
+    max-width: 255px;
   }
 }
 

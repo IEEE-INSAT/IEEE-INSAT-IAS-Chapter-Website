@@ -55,7 +55,7 @@ export default function ContactBand() {
                     className={styles.channel}
                     {...(c.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
                   >
-                    <IconPlate icon={Icon} size={52} iconSize={22} className={styles.channelIcon} />
+                    <IconPlate icon={Icon} size={60} iconSize={26} className={styles.channelIcon} />
                     <span className={styles.channelText}>
                       <span className={styles.channelKey}>{c.key}</span>
                       <span className={styles.channelValue}>{c.value}</span>
@@ -81,7 +81,7 @@ export default function ContactBand() {
                     className={styles.social}
                     aria-label={`IEEE IAS INSAT on ${s.label}`}
                   >
-                    <IconPlate icon={Icon} size={50} iconSize={21} className={styles.socialPlate} />
+                    <IconPlate icon={Icon} size={56} iconSize={24} className={styles.socialPlate} />
                   </a>
                 );
               })}

@@ -1,6 +1,6 @@
 import PageHeader from '@/components/PageHeader';
 import BootcampShowcase from '@/components/bootcamp/BootcampShowcase';
-import { BOOTCAMP_EDITIONS, BOOTCAMP_FAQ } from '@/lib/siteData';
+import { BOOTCAMP_EDITIONS } from '@/lib/siteData';
 
 export const metadata = {
   title: 'Industrial Bootcamp',
@@ -13,12 +13,12 @@ export default function BootcampPage() {
     <main>
       <PageHeader
         traceAt={0.8}
-        eyebrow="04 / FLAGSHIP CHALLENGE · 5 EDITIONS"
+        eyebrow="Flagship challenge · 5 editions"
         title="Industrial"
         accent="Bootcamp."
         description="Our signature annual hackathon and engineering summit at INSAT — uniting student teams, technical experts, and Tunisian industrial leaders around real manufacturing challenges."
       />
-      <BootcampShowcase editions={BOOTCAMP_EDITIONS} faq={BOOTCAMP_FAQ} />
+      <BootcampShowcase editions={BOOTCAMP_EDITIONS} />
     </main>
   );
 }

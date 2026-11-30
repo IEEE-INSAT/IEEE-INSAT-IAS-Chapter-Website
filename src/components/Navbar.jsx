@@ -135,7 +135,11 @@ function NavbarContent() {
   const category = searchParams?.get('category') || '';
   const isHome = pathname === '/';
   const isAbout = pathname === '/about' || pathname.startsWith('/about/');
-  const isVisits = pathname === '/activities' && category === 'industrial-visits';
+  // Industrial visits have their own page (/visits); the old filtered URL still counts.
+  const isVisits =
+    pathname === '/visits' ||
+    pathname.startsWith('/visits/') ||
+    (pathname === '/activities' && category === 'industrial-visits');
   const isActivities =
     (pathname === '/activities' || pathname.startsWith('/activities/')) && !isVisits;
   const isBootcamp = pathname === '/bootcamp' || pathname.startsWith('/bootcamp/');
@@ -255,7 +259,7 @@ function NavbarContent() {
 
           {/* Visits button with Effect 1 3-stage bottom-to-top fill -> chimney -> smoke */}
           <Link
-            href="/activities?category=industrial-visits"
+            href="/visits"
             className={`${styles.visitsBtn} ${isVisits ? styles.isActive : ''}`}
             aria-current={isVisits ? 'page' : undefined}
             onMouseEnter={() => setVisitsHover(true)}
@@ -323,7 +327,7 @@ function NavbarContent() {
             Bootcamp
           </Link>
           <Link
-            href="/activities?category=industrial-visits"
+            href="/visits"
             className={`${styles.mobileVisits} ${isVisits ? styles.mobileVisitsActive : ''}`}
             aria-current={isVisits ? 'page' : undefined}
             onClick={() => setMenuOpen(false)}

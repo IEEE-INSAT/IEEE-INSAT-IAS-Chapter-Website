@@ -1,12 +1,12 @@
 import { Suspense } from 'react';
 import PageHeader from '@/components/PageHeader';
-import ActivitiesExplorer from '@/components/activities/ActivitiesExplorer';
+import ActivityReels from '@/components/activities/ActivityReels';
 import { getPublicEvents, getPublicGalleryPhotos } from '@/lib/data';
 
 export const metadata = {
   title: 'Activities & Industrial Visits',
   description:
-    'Explore IEEE IAS INSAT industrial visits, certified technical workshops, Summer Schools, competitions, and our paginated photo gallery.',
+    'Explore IEEE IAS INSAT workshops, general assemblies, industrial visits, events and IEEE Day, in photos.',
 };
 
 export default async function ActivitiesPage() {
@@ -19,13 +19,13 @@ export default async function ActivitiesPage() {
     <main>
       <PageHeader
         traceAt={0.34}
-        eyebrow="02 / ACTIVITIES & VISITS · ARCHIVE"
+        eyebrow="Activities & visits · Archive"
         title="Chapter"
         accent="Activities."
-        description="Browse our industrial field visits, certified technical workshops, Summer Schools, and competitions — plus our full lazy-loaded chapter photo archive."
+        description="Workshops, general assemblies, industrial visits, events and IEEE Day: the life of the chapter, in photos."
       />
       <Suspense fallback={null}>
-        <ActivitiesExplorer events={events} gallery={gallery} />
+        <ActivityReels events={events} gallery={gallery} />
       </Suspense>
     </main>
   );

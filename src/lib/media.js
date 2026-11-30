@@ -3,11 +3,22 @@
 
 const ALLOWED_SIZES = [400, 1600];
 
+// Local photos: reduced copies made at build time by scripts/make-thumbs.mjs.
+// Up to 600px → "sm" (560px wide), up to 1200px → "md" (1100px), above → original.
+const THUMB_FOLDERS = /^\/images\/(media|officers)\//;
+
+export function localSized(path, size = 1600) {
+  if (!path || size >= 1600 || !THUMB_FOLDERS.test(path)) return path;
+  const tier = size <= 600 ? 'sm' : 'md';
+  return `/images/_thumbs/${tier}/${path.slice('/images/'.length).replace(/\.(webp|jpe?g|png)$/i, '.webp')}`;
+}
+
 export function resolveImageUrl(media, size = 400) {
   if (!media || !media.path) return null;
 
   if (media.source === 'local') {
-    return media.path.startsWith('/') ? media.path : `/${media.path}`;
+    const path = media.path.startsWith('/') ? media.path : `/${media.path}`;
+    return localSized(path, size);
   }
 
   if (media.source === 'cloudinary') {

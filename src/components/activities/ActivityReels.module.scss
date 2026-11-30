@@ -1,0 +1,244 @@
+@use '../../styles/tokens' as *;
+
+$ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+@keyframes reelLeft {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+
+@keyframes reelRight {
+  from { transform: translate3d(-50%, 0, 0); }
+  to { transform: translate3d(0, 0, 0); }
+}
+
+.reels {
+  background: var(--bg-section);
+  padding-block: 3rem 4rem;
+}
+
+.band {
+  padding-block: 2.25rem;
+  scroll-margin-top: $nav-height; // jumps land below the fixed navbar
+
+  & + & {
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+  }
+}
+
+// ─── Title plate + description ──────────────────────────────────────────────
+.head {
+  display: grid;
+  gap: 1.25rem;
+  align-items: center;
+  margin-bottom: 1.75rem;
+
+  @media (min-width: $bp-md) {
+    grid-template-columns: auto 1fr;
+    gap: 2.5rem;
+  }
+}
+
+// every other band: plate on the right, description on its left
+.headFlip {
+  @media (min-width: $bp-md) {
+    grid-template-columns: 1fr auto;
+
+    .plate {
+      order: 2;
+    }
+
+    .description {
+      text-align: right;
+      justify-self: end;
+    }
+  }
+}
+
+.plate {
+  position: relative; // hosts <Screws>
+  display: grid;
+  gap: 0.35rem;
+  min-width: 260px;
+  padding: 1.4rem 2rem 1.3rem;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #15281f 0%, #0e1a14 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    inset 0 0 0 1px rgba(34, 197, 116, 0.25),
+    0 20px 40px -24px rgba(0, 0, 0, 0.9);
+}
+
+.plateTitle {
+  font-family: var(--font-display), Georgia, serif;
+  font-size: clamp(1.6rem, 2.6vw, 2.2rem);
+  font-weight: 700;
+  line-height: 1.1;
+  color: #ffffff;
+}
+
+.plateCount {
+  font-family: var(--font-label), sans-serif;
+  font-size: 0.85rem;
+  color: #4fe09a;
+}
+
+.description {
+  max-width: 62ch;
+  font-size: clamp(1rem, 1.25vw, 1.08rem);
+  line-height: 1.7;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+// ─── Photo strip ────────────────────────────────────────────────────────────
+// Conveyor line: the photos ride a ribbed belt (part of the moving track, so it moves
+// with them for free) over a row of fixed rollers.
+.strip {
+  position: relative;
+  padding-bottom: 20px; // room for the rollers under the belt
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 6%, #000 94%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 6%, #000 94%, transparent 100%);
+}
+
+.track {
+  position: relative;
+  display: flex;
+  gap: 0;
+  width: max-content;
+  padding: 6px 7px 22px; // photos sit on the belt
+  animation: reelLeft var(--dur, 60s) linear infinite;
+  will-change: transform;
+
+  .strip:hover & {
+    animation-play-state: paused;
+  }
+}
+
+// the belt: dark rubber with cross ribs
+.track::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 16px;
+  border-radius: 4px;
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.05) 0 2px, transparent 2px 14px),
+    linear-gradient(180deg, #26302b 0%, #161c19 55%, #0c100e 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 -2px 3px rgba(0, 0, 0, 0.6);
+}
+
+@keyframes rollerSpin {
+  to { transform: rotate(360deg); }
+}
+
+// Fixed rollers under the belt. Each has a green ring with two bright arcs that
+// turns with the belt (counter-clockwise when the belt runs left, clockwise when it
+// runs right): compositor rotation only, paused off-screen by AnimationGate.
+.rollers {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 20px;
+  display: flex;
+  pointer-events: none;
+}
+
+.roller {
+  position: relative;
+  flex: 0 0 96px;
+  height: 20px;
+
+  // steel hub
+  &::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 1px;
+    width: 14px;
+    height: 14px;
+    margin-left: -7px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 40% 35%, #9aa7a1 0 2px, #5c6863 3px 5px, #222a26 6px);
+  }
+
+  // turning green ring
+  &::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: -2px;
+    width: 20px;
+    height: 20px;
+    margin-left: -10px;
+    border-radius: 50%;
+    border: 2px solid rgba(34, 197, 116, 0.22);
+    border-top-color: #22c574;
+    border-bottom-color: #22c574;
+    box-shadow: 0 0 6px rgba(34, 197, 116, 0.45);
+    animation: rollerSpin 1.6s linear infinite reverse; // belt runs left
+    will-change: transform;
+  }
+}
+
+.stripReverse .roller::after {
+  animation-direction: normal; // belt runs right
+}
+
+.stripReverse .track {
+  animation-name: reelRight;
+}
+
+.cell {
+  flex: 0 0 auto;
+  display: flex;
+  padding-right: 40px; // space between photos
+}
+
+.shot {
+  flex: 0 0 auto;
+  width: clamp(220px, 22vw, 320px);
+  aspect-ratio: 4 / 3;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #06100b;
+  cursor: zoom-in;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08),
+    0 8px 10px -6px rgba(0, 0, 0, 0.8); // sits on the belt
+
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.6s $ease;
+  }
+
+  &:hover img {
+    transform: scale(1.05);
+  }
+
+  &:focus-visible {
+    outline: 2px solid #22c574;
+    outline-offset: 3px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .track,
+  .roller::after {
+    animation: none;
+  }
+
+  .strip {
+    overflow-x: auto;
+  }
+}

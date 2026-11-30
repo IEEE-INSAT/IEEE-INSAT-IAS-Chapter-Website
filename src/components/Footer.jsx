@@ -9,7 +9,7 @@ import styles from './Footer.module.scss';
 const QUICK_LINKS = [
   { href: '/about', label: 'About Us' },
   { href: '/activities', label: 'Activities' },
-  { href: '/activities?category=industrial-visits', label: 'Industrial Visits' },
+  { href: '/visits', label: 'Industrial Visits' },
   { href: '/bootcamp', label: 'Bootcamp' },
   { href: '/contact', label: 'Contact Us' },
 ];

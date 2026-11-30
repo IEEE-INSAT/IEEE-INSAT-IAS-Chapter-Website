@@ -433,7 +433,15 @@ export default function IntroSplash() {
     const exitAt = () => holdAt() + HOLD;
 
     // ── Exit: land the logo on its place in the page ──
+    // The scroll/key blockers must be released here: once the intro is over this
+    // component only renders null (it stays mounted), so the effect cleanup does not
+    // run, and the non-passive wheel/touchmove handlers kept blocking scrolling
+    // until the page was reloaded (PC and iPhone).
+    let finished = false;
     const finish = () => {
+      if (finished) return;
+      finished = true;
+      release();
       html.dataset.intro = 'done';
       try {
         sessionStorage.setItem(STORAGE_KEY, '1');
@@ -498,6 +506,9 @@ export default function IntroSplash() {
         delay: duration * 0.25,
         easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
       }).finished.then(() => later(finish, (duration * 0.06) / 1000));
+      // safety net: finish (and give scrolling back) even if the landing animation
+      // never reports completion (tab hidden, animation cancelled…)
+      window.setTimeout(finish, duration + 900);
     };
 
     // ── Main loop ──
@@ -535,6 +546,23 @@ export default function IntroSplash() {
 
     // any intent to use the page skips straight to the landing
     const skip = () => exit(true);
+
+    // A tap that skips the intro must not also "click" the page underneath: iOS Safari
+    // fires the click after the finger lifts, when the overlay is already
+    // click-through, so it landed on the hero's "Discover the chapter" link and opened
+    // About Us. Swallow the click(s) that follow a skip tap for a short moment.
+    const skipByTap = () => {
+      const until = performance.now() + 800;
+      const swallow = (e) => {
+        if (performance.now() > until) return;
+        e.preventDefault();
+        e.stopPropagation();
+        e.stopImmediatePropagation();
+      };
+      window.addEventListener('click', swallow, true);
+      window.setTimeout(() => window.removeEventListener('click', swallow, true), 900);
+      skip();
+    };
     const blockScroll = (e) => {
       e.preventDefault();
       skip();
@@ -548,16 +576,20 @@ export default function IntroSplash() {
     window.addEventListener('wheel', blockScroll, { passive: false });
     window.addEventListener('touchmove', blockScroll, { passive: false });
     window.addEventListener('keydown', onKey);
-    root.addEventListener('pointerdown', skip);
+    root.addEventListener('pointerdown', skipByTap);
 
-    return () => {
-      cancelAnimationFrame(raf);
-      timers.forEach((x) => (typeof x === 'function' ? x() : clearTimeout(x)));
+    function release() {
       window.removeEventListener('resize', onResize);
       window.removeEventListener('wheel', blockScroll);
       window.removeEventListener('touchmove', blockScroll);
       window.removeEventListener('keydown', onKey);
-      root.removeEventListener('pointerdown', skip);
+      root.removeEventListener('pointerdown', skipByTap);
+    }
+
+    return () => {
+      cancelAnimationFrame(raf);
+      timers.forEach((x) => (typeof x === 'function' ? x() : clearTimeout(x)));
+      release();
     };
   }, []);
 

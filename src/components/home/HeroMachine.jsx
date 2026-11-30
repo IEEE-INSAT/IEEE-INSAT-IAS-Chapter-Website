@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import { motion, useMotionValue, useSpring, useTransform, useReducedMotion } from 'motion/react';
+import HeroScope from './HeroScope';
 import styles from './HeroMachine.module.scss';
 
 // ─── Gear geometry ───────────────────────────────────────────────────────────
@@ -69,10 +70,6 @@ const GEARS = [
   { key: 'b', ...B, geo: gearB, dir: -1, period: (BASE_PERIOD * B.teeth) / A.teeth, tone: 'idler' },
   { key: 'c', ...C, geo: gearC, dir: 1, period: (BASE_PERIOD * C.teeth) / A.teeth, tone: 'driven' },
 ];
-
-// IAS damped sinusoid (same shape as the logo and the navbar indicator), repeated for the scope.
-const SCOPE_TRACE =
-  'M0 40 H22 C30 40 34 8 44 8 C54 8 58 40 64 40 C70 40 74 60 82 60 C90 60 94 40 100 40 C105 40 108 26 114 26 C120 26 122 40 128 40 H160';
 
 export default function HeroMachine() {
   const ref = useRef(null);
@@ -188,26 +185,10 @@ export default function HeroMachine() {
           ))}
         </svg>
 
-        {/* Layer 3 (front): oscilloscope + readout plates */}
+
+        {/* Layer 3 (front): oscilloscope */}
         <div className={`${styles.layer} ${styles.front}`}>
-          <div className={styles.scope}>
-            <div className={styles.scopeHead}>
-              <span className={styles.led} />
-              <span>CH1 · IAS</span>
-              <span className={styles.scopeHz}>50 Hz</span>
-            </div>
-            <svg className={styles.scopeScreen} viewBox="0 0 160 72" preserveAspectRatio="none">
-              <defs>
-                <pattern id="hm-scope" width="16" height="12" patternUnits="userSpaceOnUse">
-                  <path d="M16 0 H0 V12" fill="none" stroke="rgba(0,150,77,0.18)" strokeWidth="0.6" />
-                </pattern>
-              </defs>
-              <rect width="160" height="72" fill="url(#hm-scope)" />
-              <line x1="0" y1="40" x2="160" y2="40" stroke="rgba(0,150,77,0.35)" strokeWidth="0.6" />
-              <path className={styles.traceGlow} d={SCOPE_TRACE} />
-              <path className={styles.trace} d={SCOPE_TRACE} />
-            </svg>
-          </div>
+          <HeroScope />
         </div>
       </motion.div>
     </div>

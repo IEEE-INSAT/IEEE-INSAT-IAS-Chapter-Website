@@ -19,34 +19,32 @@ export const CHAPTER_INFO = {
   },
 };
 
-export const CHAPTER_STATS = [
-  { value: '15+', label: 'Years of Impact', detail: 'Active at INSAT since 2011' },
-  { value: '30+', label: 'Industrial Visits', detail: 'Visteon, Safran, Stunas, Teriak & more' },
-  { value: '16+', label: 'IEEE Awards', detail: 'Region 8 & IAS CMD international honors' },
-  { value: '5', label: 'Bootcamp Editions', detail: 'Flagship annual industrial challenge' },
-];
-
+// "What We Do" on the About page: the former three pillars and four technical
+// domains, summarised into three cards (icon = lucide component name).
 export const CHAPTER_PILLARS = [
   {
     number: '01',
-    title: 'Proximity to Industry',
+    icon: 'Factory',
+    title: 'Industrial Visits',
     description:
-      'On-site industrial visits to leading manufacturing, aerospace, automotive, and pharmaceutical facilities to experience real production lines firsthand.',
-    metric: 'Safran · Visteon · Teriak · Stunas',
+      'On-site visits to manufacturing, aerospace, automotive and pharmaceutical plants, to see real production lines and the engineers who run them.',
+    metric: 'Safran · Visteon · Teriak · Stunas · Adwya',
   },
   {
     number: '02',
-    title: 'Connecting Engineers',
+    icon: 'Cpu',
+    title: 'Certified Technical Training',
     description:
-      'Bridging INSAT engineering students with seasoned industry professionals, international conferences, and the IEEE IAS Tunisia & Region 8 network.',
-    metric: 'IASTAM · Conferences · Networking',
+      'Workshops and Summer Schools across our four domains: Industry 4.0 & IoT, process & manufacturing, quality & Lean Six Sigma, power & energy systems.',
+    metric: 'Summer School 9.0 · Aspen HYSYS · CATIA · LabVIEW',
   },
   {
     number: '03',
-    title: 'Certified Technical Training',
+    icon: 'Network',
+    title: 'IEEE Network & Competitions',
     description:
-      'Hands-on workshops and Summer Schools covering Industrial IoT, Aspen HYSYS, CATIA, LabVIEW, Lean Six Sigma, ISO 9001, and Computer Vision.',
-    metric: 'Summer School 8.0 · Workshops',
+      'Connecting INSAT students with industry professionals, IEEE IAS Tunisia and Region 8, conferences, and national and international contests.',
+    metric: 'IASTAM · Bootcamp · Region 8',
   },
 ];
 
@@ -164,6 +162,11 @@ export const FEATURED_EVENTS = [
   },
 ];
 
+// Photos removed from the site (matched on the end of their path).
+export const HIDDEN_PHOTOS = [
+  '/about-us/iastam/2021-02-06_ias-tunisia-annual-meeting/ias-tunisia-annual-meeting_01.webp', // IASTAM poster
+];
+
 // Cover photo shown on the home "Recent highlights" display, by event slug. Overrides the
 // first photo stored in the database (which can be a poster or a schedule).
 export const FEATURED_COVERS = {
@@ -276,179 +279,6 @@ export const PREVIOUS_BOARD_2025_2026 = [
   { name: 'Hiba Elghali', role: 'Treasurer' },
   { name: 'Mohamed Amine Aissaoui', role: 'Media Manager' },
   { name: 'Haroun Ben Romdhane', role: 'Logistics & Industrial Visits Manager' },
-];
-
-export const CHAPTER_TIMELINE = [
-  {
-    year: '2026–2027',
-    title: 'New Mandate & Bootcamp 5.0',
-    description:
-      'Launch of the 2026–2027 Executive Board, Bootcamp 5.0: The Rise of the Phoenix, Industrial IoT & Aspen HYSYS tracks, and ongoing industrial partnerships.',
-  },
-  {
-    year: '2024–2025',
-    title: 'Summer School 7.0 & 8.0 · Field Immersion',
-    description:
-      'Industrial visits to Safran Group, Visteon Tunisia, Stunas Industries, and Teriak Laboratory alongside Bootcamp 4.0: Pillars of the Future and NextGen Industry 1.0.',
-  },
-  {
-    year: '2021–2022',
-    title: 'Global IAS CMD Sweep',
-    description:
-      'Winner of the IAS Chapter Web Contest (2021 & 2022), 1st Place in IEEE IAS GMP Contest (Career Hunt), Most Impactful Webinar, and host of the first IASTAM.',
-  },
-  {
-    year: '2019–2020',
-    title: 'Region 8 Chapter of the Year',
-    description:
-      'Named IEEE Region 8 Student Branch Chapter of the Year (2020), Outstanding Large IAS Chapter (2019), PEASC Acceleration Program winner with IAS Bootcamp, and 1st place in Tunisia Section IAS Challenge.',
-  },
-  {
-    year: '2015–2018',
-    title: 'International Technical Recognition',
-    description:
-      '2nd Prize in IAS Myron Zucker Design Contest (Texas, 2015), 1st Prize in IAS Web Design Contest (Ohio, 2017), and Outstanding Student Branch Chapter Chair (Oregon, 2018).',
-  },
-];
-
-export const ALL_AWARDS = [
-  {
-    id: 'web-contest-2022',
-    year: '2022',
-    title: 'IAS Chapter Web Contest Winner',
-    scope: 'IEEE IAS Global',
-    detail: 'Recognized globally by the IEEE Industry Applications Society for chapter digital excellence.',
-  },
-  {
-    id: 'cmd-outstanding',
-    year: '2021',
-    title: 'IAS CMD Outstanding Chapter Award',
-    scope: 'IEEE IAS Global',
-    detail: 'Honored by the Chapters & Membership Department for sustained technical and community impact.',
-  },
-  {
-    id: 'cmd-most-happening-2021',
-    year: '2021',
-    title: 'IAS CMD Most Happening Chapter Contest Award',
-    scope: 'IEEE IAS Global',
-    detail: 'Awarded for the breadth and consistency of technical activities throughout the year.',
-  },
-  {
-    id: 'cmd-web-2021',
-    year: '2021',
-    title: 'IAS CMD Chapter Web Contest Award',
-    scope: 'IEEE IAS Global',
-    detail: 'Recognized for web design, accessibility, and chapter showcase quality.',
-  },
-  {
-    id: 'gmp-2021',
-    year: '2021',
-    title: 'IEEE IAS GMP Contest — 1st Place (Career Hunt)',
-    scope: 'IEEE IAS Global',
-    detail: 'First place worldwide with the Career Hunt initiative preparing students for industrial careers.',
-  },
-  {
-    id: 'webinar-2021',
-    year: '2021',
-    title: 'IAS Most Impactful Webinar Contest Award',
-    scope: 'IEEE IAS Global',
-    detail: 'Recognized for high-impact online technical knowledge sharing during the 2021 mandate.',
-  },
-  {
-    id: 'r8-sbc-2020',
-    year: '2020',
-    title: 'Region 8 Student Branch Chapter of the Year (Small Category)',
-    scope: 'IEEE Region 8',
-    detail: 'Selected across Europe, Middle East, and Africa as top Student Branch Chapter in its category.',
-  },
-  {
-    id: 'iec-social-2020',
-    year: '2020',
-    title: 'Industry Engagement Committee Social Media Competition',
-    scope: 'IEEE IAS Global',
-    detail: 'Awarded for creative industrial outreach and digital engagement across the IEEE IAS network.',
-  },
-  {
-    id: 'cmd-creative-2020',
-    year: '2020',
-    title: 'CMD Web Contest — 1st Place (Most Creative Category)',
-    scope: 'IEEE IAS Global',
-    detail: 'First place winner in the Most Creative Category of the 2020 IAS CMD Web Contest.',
-  },
-  {
-    id: 'outstanding-large-2019',
-    year: '2019',
-    title: 'Outstanding Large IAS Chapter Award',
-    scope: 'IEEE IAS Global',
-    detail: 'Recognized as an outstanding large student branch chapter for membership growth and activities.',
-  },
-  {
-    id: 'peasc-2019',
-    year: '2019',
-    title: 'IEEE Region 8 PEASC Acceleration Program Winner (University Category)',
-    scope: 'IEEE Region 8',
-    detail: 'Won Region 8 acceleration recognition with the flagship IEEE IAS INSAT Industrial Bootcamp.',
-  },
-  {
-    id: 'smart-green-2019',
-    year: '2019',
-    title: 'Smart Green Tunisia Makeathon — 2nd Prize',
-    scope: 'Tunisia Section',
-    detail: 'Awarded 2nd prize in September 2019 for sustainable engineering prototyping.',
-  },
-  {
-    id: 'tunisia-ias-challenge-2019',
-    year: '2019',
-    title: 'Tunisia Section IAS Challenge — 1st Place & First IASTAM Host',
-    scope: 'Tunisia Section',
-    detail: 'First place winner and selected as the official organizer of the inaugural IEEE IAS Tunisia Annual Meeting.',
-  },
-  {
-    id: 'outstanding-chair-2018',
-    year: '2018',
-    title: 'IAS Annual Meeting (Oregon, USA) — Outstanding Student Branch Chapter Chair',
-    scope: 'IEEE IAS Global',
-    detail: 'Individual international leadership honor awarded to chapter chair Eya Bourguiba.',
-  },
-  {
-    id: 'ohio-web-tsyp-2017',
-    year: '2017',
-    title: 'IAS Annual Meeting (Ohio, USA) — 1st Prize Web Design Contest & TSYP Certificate',
-    scope: 'IEEE IAS Global',
-    detail: 'First prize in the international Web Design Contest plus Certificate of Appreciation at TSYP 2017 Sousse.',
-  },
-  {
-    id: 'myron-zucker-2015',
-    year: '2015',
-    title: 'IAS Myron Zucker Undergraduate Student Design Contest — 2nd Prize (Texas, USA)',
-    scope: 'IEEE IAS Global',
-    detail: 'Awarded for "Design and Implementation of a Simulation Tool for the Reconfigurable Smart Grid".',
-  },
-];
-
-export const FEATURED_AWARDS = ALL_AWARDS.slice(0, 4);
-
-export const IEEE_ECOSYSTEM = [
-  {
-    level: '01',
-    name: 'IEEE Global',
-    description: 'The world’s largest technical professional organization advancing technology for humanity.',
-  },
-  {
-    level: '02',
-    name: 'IEEE IAS',
-    description: 'Industry Applications Society — nearly 10,000 members across 100+ global chapters.',
-  },
-  {
-    level: '03',
-    name: 'IEEE Tunisia Section',
-    description: 'One of the most dynamic IEEE sections in Region 8, home to IASTAM and national congresses.',
-  },
-  {
-    level: '04',
-    name: 'IEEE INSAT Student Branch',
-    description: 'Our home student branch at the National Institute of Applied Science and Technology.',
-  },
 ];
 
 export const BOOTCAMP_EDITIONS = [
@@ -567,29 +397,6 @@ export const BOOTCAMP_EDITIONS = [
   },
 ];
 
-export const BOOTCAMP_FAQ = [
-  {
-    question: 'Who can participate in the IEEE IAS INSAT Industrial Bootcamp?',
-    answer:
-      'The Bootcamp welcomes engineering and university students from INSAT and across Tunisia — both IEEE members and non-members interested in industrial innovation, engineering design, and entrepreneurship.',
-  },
-  {
-    question: 'What happens during the 2-day Bootcamp?',
-    answer:
-      'Day 1 opens with expert conferences and industrial panels before unveiling the official challenge specs and launching the hackathon sprint. Day 2 wraps up with pre-selection, jury pitching, and the closing awards ceremony.',
-  },
-  {
-    question: 'Do we need a pre-formed team to join?',
-    answer:
-      'You can register either with a full multidisciplinary team or individually — our organizing committee helps match solo participants with complementary skills before the hackathon starts.',
-  },
-  {
-    question: 'How can companies sponsor or mentor an upcoming edition?',
-    answer:
-      'Industrial partners can propose technical challenges, provide mentors or jury members, or sponsor prizes. Reach out via our Contact page or email ieeeinsatsb.ias@gmail.com.',
-  },
-];
-
 // ─── Home page design data (Step 5 redesign) ────────────────────────────────
 
 // Analog gauge readings: `reading` is where the needle settles (0–1 of the dial).
@@ -688,6 +495,19 @@ export const CHAPTER_VISION = {
 };
 
 // Short presentation of each executive role (shown under the officers carousel).
+// Personal LinkedIn / email per officer (by id). Leave empty until provided: the
+// buttons then fall back to the chapter LinkedIn page and the chapter email
+// (with the officer's name in the subject).
+export const OFFICER_LINKS = {
+  'youssef-mhamdi': { linkedin: '', email: '' },
+  'dalila-zaiter': { linkedin: '', email: '' },
+  'mayssem-hergli': { linkedin: '', email: '' },
+  'eya-touati': { linkedin: '', email: '' },
+  'youssef-atig': { linkedin: '', email: '' },
+  'mohamed-amine-aissaoui': { linkedin: '', email: '' },
+  'eya-jendoubi': { linkedin: '', email: '' },
+};
+
 export const OFFICER_BIOS = {
   'youssef-mhamdi':
     'Steers the chapter’s vision for the mandate, represents IEEE IAS INSAT across the Tunisia Section and Region 8, and keeps every committee moving in the same direction.',

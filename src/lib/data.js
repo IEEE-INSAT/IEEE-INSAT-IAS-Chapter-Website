@@ -8,6 +8,7 @@ import {
   FEATURED_COVERS,
   FEATURED_EVENTS,
   PREVIOUS_BOARD_2025_2026,
+  HIDDEN_PHOTOS,
 } from '@/lib/siteData';
 
 function getInitials(name = '') {
@@ -19,7 +20,7 @@ function getInitials(name = '') {
     .join('');
 }
 
-export const getPublicEvents = cache(
+const loadPublicEvents = cache(
   async () => {
     const supabase = createPublicClient();
     if (!supabase) return ALL_EVENTS;
@@ -66,6 +67,17 @@ export const getPublicEvents = cache(
       return ALL_EVENTS;
     }
   }
+);
+
+// Photos removed from the site on request (posters, duplicates…). They are dropped
+// whatever the source: Supabase at build time or the bundled catalogue fallback.
+const isHidden = (path = '') => HIDDEN_PHOTOS.some((hidden) => path.endsWith(hidden));
+
+export const getPublicEvents = cache(async () =>
+  (await loadPublicEvents()).map((ev) => ({
+    ...ev,
+    photos: (ev.photos || []).filter((path) => !isHidden(path)),
+  })),
 );
 
 export const getPublicFeaturedEvents = cache(
@@ -161,7 +173,7 @@ export const getPublicOfficers = cache(
   }
 );
 
-export const getPublicGalleryPhotos = cache(
+const loadPublicGalleryPhotos = cache(
   async () => {
     const supabase = createPublicClient();
     if (!supabase) return GALLERY_PHOTOS;
@@ -194,4 +206,8 @@ export const getPublicGalleryPhotos = cache(
       return GALLERY_PHOTOS;
     }
   }
+);
+
+export const getPublicGalleryPhotos = cache(async () =>
+  (await loadPublicGalleryPhotos()).filter((photo) => !isHidden(photo.media?.path)),
 );

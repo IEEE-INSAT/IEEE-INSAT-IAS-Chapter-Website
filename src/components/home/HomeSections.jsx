@@ -167,11 +167,6 @@ export default function HomeSections({
             id="board-heading"
             eyebrow={`Leadership · Mandate ${CHAPTER_INFO.mandate}`}
             title="Meet the Executive Board"
-            action={
-              <IndustrialButton href="/about#board" variant="ghost" size="lg">
-                Full team & history
-              </IndustrialButton>
-            }
           />
           <OfficersOrbit officers={officers} fadeColor="#0a0d0c" />
         </div>

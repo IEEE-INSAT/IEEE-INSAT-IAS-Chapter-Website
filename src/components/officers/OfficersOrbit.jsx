@@ -2,9 +2,10 @@
 
 import { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { OFFICER_BIOS } from '@/lib/siteData';
+import { Linkedin, Mail } from 'lucide-react';
+import { CHAPTER_INFO, OFFICER_BIOS, OFFICER_LINKS } from '@/lib/siteData';
 import { resolveImageUrl } from '@/lib/media';
-import CircularCarousel, { Digits } from './CircularCarousel';
+import CircularCarousel from './CircularCarousel';
 import styles from './OfficersOrbit.module.scss';
 
 const slug = (text = '') =>
@@ -14,6 +15,39 @@ const slug = (text = '') =>
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/(^-|-$)/g, '');
+
+// LinkedIn + email circles over the front portrait. They rise from the bottom of the
+// photo on hover, one after the other (CSS transitions: compositor only). Personal
+// links come from OFFICER_LINKS; until filled in they fall back to the chapter.
+function OfficerLinks({ officer }) {
+  const own = OFFICER_LINKS[officer.id] || OFFICER_LINKS[slug(officer.name)] || {};
+  const linkedin = own.linkedin || CHAPTER_INFO.socials.linkedin;
+  const email = own.email
+    ? `mailto:${own.email}`
+    : `mailto:${CHAPTER_INFO.email}?subject=${encodeURIComponent(`To ${officer.name} (${officer.role})`)}`;
+  return (
+    <div className={styles.links}>
+      <a
+        href={linkedin}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={styles.linkBtn}
+        aria-label={`${officer.name} on LinkedIn`}
+        onPointerDown={(e) => e.stopPropagation()}
+      >
+        <Linkedin size={19} strokeWidth={1.8} aria-hidden="true" />
+      </a>
+      <a
+        href={email}
+        className={styles.linkBtn}
+        aria-label={`Email ${officer.name}`}
+        onPointerDown={(e) => e.stopPropagation()}
+      >
+        <Mail size={19} strokeWidth={1.8} aria-hidden="true" />
+      </a>
+    </div>
+  );
+}
 
 /**
  * Executive board as a 3D orbit (React Bits CircularCarousel) with a description
@@ -63,6 +97,7 @@ export default function OfficersOrbit({ officers = [], fadeColor = '#163b27' }) 
           innerShade={0.34}
           cornerRadius={14}
           onChange={setActive}
+          renderOverlay={(item, index) => (people[index] ? <OfficerLinks officer={people[index]} /> : null)}
         />
       </div>
 
@@ -85,14 +120,6 @@ export default function OfficersOrbit({ officers = [], fadeColor = '#163b27' }) 
           </motion.div>
         </AnimatePresence>
 
-        <div className={styles.meta}>
-          <span className={styles.count}>
-            <Digits value={active + 1} />
-            <span className={styles.slash}>/</span>
-            <span>{String(people.length).padStart(2, '0')}</span>
-          </span>
-          <span className={styles.hint}>Drag the ring or click a portrait</span>
-        </div>
       </div>
     </div>
   );

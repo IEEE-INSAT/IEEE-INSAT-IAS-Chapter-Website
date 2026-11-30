@@ -5,6 +5,7 @@ import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react'
 import { Maximize2 } from 'lucide-react';
 import Lightbox from '@/components/Lightbox';
 import { HOME_MOMENTS } from '@/lib/siteData';
+import { localSized } from '@/lib/media';
 import styles from './MomentsBoard.module.scss';
 
 // Desktop composition on the drawing sheet (percent of board), tilt in degrees,
@@ -46,7 +47,7 @@ function Print({ moment, index, layout, progress, onOpen, parallax }) {
         aria-label={`Open photo: ${[moment.title, moment.year].filter(Boolean).join(' ')}`}
       >
         <span className={styles.photoWrap} style={{ aspectRatio: `${moment.width} / ${moment.height}` }}>
-          <img src={moment.src} alt={moment.alt} loading="lazy" className={styles.photo} />
+          <img src={localSized(moment.src, 1200)} alt={moment.alt} loading="lazy" decoding="async" className={styles.photo} />
           <span className={`${styles.crop} ${styles.c1}`} aria-hidden="true" />
           <span className={`${styles.crop} ${styles.c2}`} aria-hidden="true" />
           <span className={`${styles.crop} ${styles.c3}`} aria-hidden="true" />

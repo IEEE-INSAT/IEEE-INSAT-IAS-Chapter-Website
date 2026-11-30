@@ -81,16 +81,6 @@ export default function HeroSection() {
           <HeroMachine />
         </div>
       </div>
-
-      <div className={`container ${styles.bottomMeta}`}>
-        <a
-          href="#impact"
-          className={styles.scrollMouse}
-          aria-label="Scroll down to chapter overview"
-        >
-          <span className={styles.scrollWheel} aria-hidden="true" />
-        </a>
-      </div>
     </section>
   );
 }

@@ -14,7 +14,7 @@ export default function Eyebrow({ children, className = '' }) {
           d={WAVE}
           initial={{ pathLength: 0 }}
           whileInView={{ pathLength: 1 }}
-          viewport={{ once: true, amount: 1 }}
+          viewport={{ once: true, amount: 0.5 }}
           transition={{ duration: 0.9, ease: [0.65, 0, 0.35, 1] }}
         />
       </svg>

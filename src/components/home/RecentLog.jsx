@@ -98,7 +98,7 @@ export default function RecentLog({ events = [] }) {
       <div className={styles.viewer}>
         <div className={styles.stack}>
           {events.map((event, index) => {
-            const src = resolveImageUrl(event.media, 1600) || resolveImageUrl(event.media, 400);
+            const src = resolveImageUrl(event.media, 1200) || resolveImageUrl(event.media, 400);
             if (!src) return null;
             const depth = (index - active + count) % count; // 0 = on top
             const side = index % 2 === 0 ? 1 : -1;

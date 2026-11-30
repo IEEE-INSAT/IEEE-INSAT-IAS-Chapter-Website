@@ -49,6 +49,7 @@
   filter: drop-shadow(0 18px 24px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 22px rgba(0, 150, 77, 0.12));
 }
 
+// Scope plane: in front of the gears.
 .front {
   transform: translateZ(70px);
 }

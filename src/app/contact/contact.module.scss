@@ -51,15 +51,19 @@
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 
   dt {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     font-size: 0.74rem;
     letter-spacing: 0.1em;
     text-transform: uppercase;
     color: rgba(255, 255, 255, 0.48);
-    margin-bottom: 0.3rem;
+    margin-bottom: 0.45rem;
   }
 
   dd {
+    padding-left: calc(44px + 0.85rem); // aligned with the label, after the icon plate
     font-size: 0.96rem;
     color: rgba(255, 255, 255, 0.88);
   }
@@ -71,6 +75,17 @@
       color: #00964d;
     }
   }
+}
+
+// Screwed icon plate (ui/IconPlate) in front of each coordinate.
+.infoItem .infoIcon {
+  color: #22c574;
+}
+
+.infoItem:hover .infoIcon {
+  color: #ffffff;
+  background: #00964d;
+  border-color: #00964d;
 }
 
 .extLink {
@@ -107,9 +122,10 @@
 }
 
 .formCol {
+  position: relative; // hosts <Screws>
   padding: 1.75rem;
   border-radius: 12px;
-  background: #0f1512;
+  background: linear-gradient(180deg, #15281f 0%, #0e1a14 100%);
   border: 1px solid rgba(255, 255, 255, 0.1);
 
   @media (min-width: $bp-md) {

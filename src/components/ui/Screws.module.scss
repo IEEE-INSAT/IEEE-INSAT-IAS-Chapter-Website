@@ -9,6 +9,24 @@
   inset: 0;
   pointer-events: none;
   z-index: 1;
+
+  // Head and shank colours. Contrast with the plate: dark-green screws on black
+  // surfaces (default), black screws on green icon plates (tone="black").
+  --head-hi: #48b583;
+  --head-mid: #1d7a4e;
+  --head-lo: #0b3a24;
+  --thread-hi: #7fd6a8;
+  --thread-mid: #2f8a5d;
+  --thread-lo: #123d28;
+}
+
+.black {
+  --head-hi: #4a504d;
+  --head-mid: #1a1d1c;
+  --head-lo: #030404;
+  --thread-hi: #6b726f;
+  --thread-mid: #2a2f2d;
+  --thread-lo: #0a0c0b;
 }
 
 .screw {
@@ -56,7 +74,7 @@
   inset: 20%;
   border-radius: 50%;
   // bright crest on each slice, dark root between them = visible threads
-  background: radial-gradient(circle at 62% 62%, #9aa7a1 0%, #5c6863 45%, #2b3330 85%);
+  background: radial-gradient(circle at 62% 62%, var(--thread-hi) 0%, var(--thread-mid) 45%, var(--thread-lo) 85%);
   box-shadow:
     0 0 0 0.45px rgba(4, 6, 5, 0.85),
     inset 0.4px 0.4px 0.6px rgba(255, 255, 255, 0.25);
@@ -69,7 +87,7 @@
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 32%, #6a7770 0%, #3c4642 38%, #1b2220 78%);
+  background: radial-gradient(circle at 35% 32%, var(--head-hi) 0%, var(--head-mid) 38%, var(--head-lo) 78%);
   box-shadow:
     inset 0 0 0 0.5px rgba(255, 255, 255, 0.08),
     inset -0.5px -0.8px 1px rgba(0, 0, 0, 0.55),

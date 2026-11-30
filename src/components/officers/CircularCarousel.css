@@ -250,3 +250,18 @@
     animation: none;
   }
 }
+
+/* IAS site: contact actions over the front card. Hidden on the other cards;
+   on the front one they rise from the bottom of the photo on hover. */
+.circular-carousel__overlay {
+  position: absolute;
+  border-radius: var(--cc-radius);
+  overflow: hidden;
+  pointer-events: none;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.circular-carousel__card[data-front] .circular-carousel__overlay {
+  pointer-events: auto;
+}

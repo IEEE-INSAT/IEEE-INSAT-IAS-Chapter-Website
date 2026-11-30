@@ -144,6 +144,7 @@ const CircularCarousel = ({
   cornerRadius = 12,
   captions = false,
   frontPop = 0, // IAS site: extra scale of the front card (0 = off)
+  renderOverlay, // IAS site: (item, index) => node shown over the front card on hover
   onChange,
   onItemClick,
   className = '',
@@ -902,6 +903,15 @@ const CircularCarousel = ({
                 >
                   {tiles.map(tile => renderTile(item, tile, false, index))}
                   {layout.backfaces && tiles.map(tile => renderTile(item, tile, true, index))}
+                  {/* IAS site: actions over the card (flat cards only), visible on the front one */}
+                  {renderOverlay && curveValue <= 0.001 && (
+                    <div
+                      className="circular-carousel__overlay"
+                      style={{ left: -cardW / 2, top: -cardH / 2, width: cardW, height: cardH }}
+                    >
+                      {renderOverlay(item, index)}
+                    </div>
+                  )}
                 </div>
               ))}
             </div>
@@ -928,5 +938,4 @@ const CircularCarousel = ({
   );
 };
 
-export { Digits };
 export default CircularCarousel;

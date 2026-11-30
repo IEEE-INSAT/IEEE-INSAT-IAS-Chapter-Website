@@ -3,6 +3,9 @@
 /.pnp
 .pnp.*
 
+# Generated image copies (scripts/make-thumbs.mjs, run before every build)
+/public/images/_thumbs/
+
 # Next.js
 /.next/
 /out/

@@ -46,6 +46,7 @@ export default function Screws({
   head = 'slot',
   tilt = 6,
   active = false,
+  tone = 'green', // 'green' on black surfaces, 'black' on green plates
   className = '',
 }) {
   const rootRef = useRef(null);
@@ -157,7 +158,7 @@ export default function Screws({
   return (
     <span
       ref={rootRef}
-      className={`${styles.screws} ${className}`}
+      className={`${styles.screws} ${tone === 'black' ? styles.black : ''} ${className}`}
       style={{ '--screw-size': `${size}px`, '--screw-inset': `${inset}px` }}
       aria-hidden="true"
     >

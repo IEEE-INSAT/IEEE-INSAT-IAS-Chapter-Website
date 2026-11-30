@@ -1,0 +1,158 @@
+// Three-channel bench oscilloscope in the hero machine (canvas screen).
+@keyframes ledBlink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+.scope {
+  position: absolute;
+  right: 2%;
+  bottom: 4%;
+  width: 37%;
+  min-width: 190px;
+  padding: 12px 12px 10px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, rgba(20, 30, 25, 0.95), rgba(8, 13, 11, 0.96));
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 24px 48px -14px rgba(0, 0, 0, 0.75);
+  font-family: var(--font-mono), ui-monospace, monospace;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.led {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #22c574;
+  box-shadow: 0 0 8px #22c574;
+  animation: ledBlink 2.4s ease-in-out infinite;
+}
+
+.model {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.run {
+  margin-left: auto;
+  padding: 1px 6px;
+  border-radius: 3px;
+  font-size: 9px;
+  color: #04140b;
+  background: #22c574;
+}
+
+.legend,
+.meas {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+}
+
+.legend {
+  margin-bottom: 6px;
+
+  li {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+}
+
+.chip {
+  padding: 1px 5px;
+  border-radius: 3px;
+  font-weight: 600;
+  color: #050807;
+  background: var(--c);
+}
+
+.waveName {
+  color: var(--c);
+  min-width: 9ch;
+}
+
+.screen {
+  position: relative;
+  aspect-ratio: 16 / 8;
+  border-radius: 7px;
+  overflow: hidden;
+  background:
+    linear-gradient(rgba(0, 150, 77, 0.16) 1px, transparent 1px) 0 0 / 10% 12.5%,
+    linear-gradient(90deg, rgba(0, 150, 77, 0.16) 1px, transparent 1px) 0 0 / 10% 12.5%,
+    #040806;
+  box-shadow: inset 0 0 22px rgba(0, 150, 77, 0.14);
+
+  // centre graticule
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    background: rgba(0, 150, 77, 0.32);
+  }
+
+  &::before {
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 1px;
+  }
+
+  &::after {
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 1px;
+  }
+}
+
+.canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+
+.meas {
+  margin-top: 7px;
+  color: rgba(255, 255, 255, 0.55);
+
+  li {
+    display: inline-flex;
+    gap: 6px;
+    padding-left: 7px;
+    border-left: 2px solid var(--c);
+
+    span:first-child {
+      color: var(--c);
+    }
+  }
+
+  .timebase {
+    margin-left: auto;
+    border-left: 0;
+    color: rgba(255, 255, 255, 0.45);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .led {
+    animation: none;
+  }
+}

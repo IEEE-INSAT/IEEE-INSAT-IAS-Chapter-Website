@@ -1,3 +1,4 @@
+import Eyebrow from '@/components/ui/Eyebrow';
 import SignalTrace from '@/components/ui/SignalTrace';
 import styles from './PageHeader.module.scss';
 
@@ -6,7 +7,7 @@ export default function PageHeader({ eyebrow, title, accent, description, traceA
   return (
     <section className={styles.header}>
       <div className={`container ${styles.inner}`}>
-        {eyebrow && <p className={styles.eyebrow}>{eyebrow}</p>}
+        {eyebrow && <Eyebrow className={styles.eyebrow}>{eyebrow}</Eyebrow>}
         <h1 className={styles.title}>
           {title} {accent && <span className={styles.accent}>{accent}</span>}
         </h1>
