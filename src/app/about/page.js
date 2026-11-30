@@ -1,14 +1,16 @@
 import Link from 'next/link';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import PageHeader from '@/components/PageHeader';
+import OfficersOrbit from '@/components/officers/OfficersOrbit';
 import {
   CHAPTER_INFO,
+  CHAPTER_PILLARS,
+  CHAPTER_VISION,
   CHAPTER_TIMELINE,
   IEEE_ECOSYSTEM,
   TECHNICAL_DOMAINS,
 } from '@/lib/siteData';
 import { getPublicOfficers } from '@/lib/data';
-import { resolveImageUrl } from '@/lib/media';
 import styles from './about.module.scss';
 
 export const metadata = {
@@ -23,6 +25,7 @@ export default async function AboutPage() {
   return (
     <main className={styles.page}>
       <PageHeader
+        traceAt={0.62}
         eyebrow={`01 / ABOUT US · MANDATE ${CHAPTER_INFO.mandate}`}
         title="Who We"
         accent="Are."
@@ -64,8 +67,44 @@ export default async function AboutPage() {
         </div>
       </section>
 
+      {/* What We Do + Mission & Vision */}
+      <section className={styles.sectionAlt} aria-labelledby="whatwedo-heading">
+        <div className="container">
+          <div className={styles.sectionHeader}>
+            <div>
+              <span className={styles.eyebrow}>What We Do</span>
+              <h2 id="whatwedo-heading" className={styles.sectionTitle}>
+                Where Academic Rigor Meets Industrial Practice
+              </h2>
+            </div>
+          </div>
+
+          <div className={styles.pillarsGrid}>
+            {CHAPTER_PILLARS.map((pillar) => (
+              <article key={pillar.number} className={styles.pillarCard}>
+                <span className={styles.pillarNum}>{pillar.number}</span>
+                <h3 className={styles.pillarTitle}>{pillar.title}</h3>
+                <p className={styles.pillarDesc}>{pillar.description}</p>
+                <span className={styles.pillarMeta}>{pillar.metric}</span>
+              </article>
+            ))}
+          </div>
+
+          <div className={styles.mvGrid}>
+            <article className={styles.mvCard}>
+              <span className={styles.mvLabel}>Our Mission</span>
+              <p className={styles.mvText}>{CHAPTER_VISION.mission}</p>
+            </article>
+            <article className={styles.mvCard}>
+              <span className={styles.mvLabel}>Our Vision</span>
+              <p className={styles.mvText}>{CHAPTER_VISION.vision}</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
       {/* Executive Board 2026-2027 */}
-      <section id="board" className={styles.sectionAlt} aria-labelledby="board-heading">
+      <section id="board" className={styles.section} aria-labelledby="board-heading">
         <div className="container">
           <div className={styles.sectionHeader}>
             <div>
@@ -80,34 +119,7 @@ export default async function AboutPage() {
             </p>
           </div>
 
-          <div className={styles.boardGrid}>
-            {currentBoard.map((officer) => {
-              const src = resolveImageUrl(officer.media, 400);
-              return (
-                <article key={officer.id} className={styles.officerCard}>
-                  <div className={styles.officerFrame}>
-                    {src ? (
-                      <img
-                        src={src}
-                        alt={officer.media.alt}
-                        loading="lazy"
-                        className={styles.officerPhoto}
-                      />
-                    ) : (
-                      <div className={styles.officerFallback} aria-hidden="true">
-                        {officer.initials}
-                      </div>
-                    )}
-                  </div>
-                  <div className={styles.officerMeta}>
-                    <span className={styles.officerCode}>{officer.shortRole}</span>
-                    <h3 className={styles.officerName}>{officer.name}</h3>
-                    <p className={styles.officerRole}>{officer.role}</p>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
+          <OfficersOrbit officers={currentBoard} />
 
           {/* Previous Board Legacy (2025-2026) */}
           <div className={styles.legacyBox}>

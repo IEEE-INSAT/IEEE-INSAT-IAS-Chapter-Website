@@ -130,8 +130,8 @@ export const FEATURED_EVENTS = [
       'The 5th edition of our flagship industrial competition uniting student teams to solve real-world engineering and manufacturing challenges.',
     media: {
       source: 'local',
-      path: '/images/media/bootcamp/2026-02-14_bootcamp-5-0-the-rise-of-the-phoenix/bootcamp-5-0-the-rise-of-the-phoenix_03.webp',
-      alt: 'Bootcamp 5.0 The Rise of the Phoenix — IEEE IAS INSAT',
+      path: '/images/media/bootcamp/2026-02-14_bootcamp-5-0-the-rise-of-the-phoenix/bootcamp-5-0-the-rise-of-the-phoenix_08.webp',
+      alt: 'Bootcamp 5.0 participants posing in front of the Industrial Bootcamp 5.0 banner',
     },
   },
   {
@@ -163,6 +163,15 @@ export const FEATURED_EVENTS = [
     },
   },
 ];
+
+// Cover photo shown on the home "Recent highlights" display, by event slug. Overrides the
+// first photo stored in the database (which can be a poster or a schedule).
+export const FEATURED_COVERS = {
+  '2026-02-14-bootcamp-5-0-the-rise-of-the-pheonix': {
+    path: '/images/media/bootcamp/2026-02-14_bootcamp-5-0-the-rise-of-the-phoenix/bootcamp-5-0-the-rise-of-the-phoenix_08.webp',
+    alt: 'Bootcamp 5.0 participants posing in front of the Industrial Bootcamp 5.0 banner',
+  },
+};
 
 // Ready for Step 4 Cloudinary migration (source swaps seamlessly from 'local' to 'cloudinary')
 export const EXECUTIVE_BOARD_2026_2027 = [
@@ -580,3 +589,118 @@ export const BOOTCAMP_FAQ = [
       'Industrial partners can propose technical challenges, provide mentors or jury members, or sponsor prizes. Reach out via our Contact page or email ieeeinsatsb.ias@gmail.com.',
   },
 ];
+
+// ─── Home page design data (Step 5 redesign) ────────────────────────────────
+
+// Analog gauge readings: `reading` is where the needle settles (0–1 of the dial).
+export const GAUGE_STATS = [
+  { id: 'years', value: '15+', unit: 'YRS', label: 'Years of Impact', detail: 'Active at INSAT since 2011', reading: 0.75, scale: ['0', '10', '20'] },
+  { id: 'visits', value: '30+', unit: 'SITES', label: 'Industrial Visits', detail: 'Visteon, Safran, Stunas, Teriak & more', reading: 0.72, scale: ['0', '20', '40'] },
+  { id: 'awards', value: '16+', unit: 'AWARDS', label: 'IEEE Awards', detail: 'Region 8 & IAS CMD international honors', reading: 0.8, scale: ['0', '10', '20'] },
+  { id: 'bootcamp', value: '5', unit: 'ED.', label: 'Bootcamp Editions', detail: 'Flagship annual industrial challenge', reading: 0.83, scale: ['0', '3', '6'] },
+];
+
+// Photos for the "Field Notes" blueprint board on the home page.
+export const HOME_MOMENTS = [
+  {
+    id: 'ga-2026',
+    src: '/images/media/activities/events/general-assemblies/2026-09-22_ias-general-assembly/ias-general-assembly-2026_01.webp',
+    alt: 'IEEE IAS INSAT members gathered for the 2026 General Assembly',
+    title: 'General Assembly',
+    year: '2026',
+    width: 928,
+    height: 737,
+  },
+  {
+    id: 'iastam-2026',
+    src: '/images/media/activities/events/2026_iastam/iastam-2026_01.webp',
+    alt: 'IEEE IAS INSAT members holding the first place award at IASTAM 2026',
+    title: 'IASTAM Win',
+    year: '2026',
+    width: 685,
+    height: 805,
+  },
+  {
+    id: 'bootcamp-5-winners',
+    src: '/images/media/bootcamp/2026-02-14_bootcamp-5-0-the-rise-of-the-phoenix/bootcamp-5-0-the-rise-of-the-phoenix_10.webp',
+    alt: 'Winning team on stage at the Industrial Bootcamp 5.0 awards',
+    title: 'Bootcamp 5.0 Winners',
+    year: '2026',
+    width: 926,
+    height: 617,
+  },
+  {
+    id: 'ias-letters',
+    src: '/images/media/ias-logos/ias-brand-photo_02.webp',
+    alt: 'Giant green IAS letters lit with fairy lights',
+    title: 'IEEE IAS INSAT',
+    year: '',
+    width: 1600,
+    height: 990,
+  },
+  {
+    id: 'integration-2025',
+    src: '/images/media/activities/events/general-assemblies/2025-09-22_ias-general-assembly/insat-integration-day-2025_02.webp',
+    alt: 'New INSAT students with the IEEE IAS team during Integration Day 2025',
+    title: 'Integration Day',
+    year: '2025',
+    width: 1280,
+    height: 853,
+  },
+  {
+    id: 'bootcamp-5-hackathon',
+    src: '/images/media/bootcamp/2026-02-14_bootcamp-5-0-the-rise-of-the-phoenix/bootcamp-5-0-the-rise-of-the-phoenix_05.webp',
+    alt: 'Teams working through the night at the Industrial Bootcamp 5.0 hackathon',
+    title: 'Bootcamp 5.0 Hackathon',
+    year: '2026',
+    width: 1176,
+    height: 661,
+  },
+];
+
+// Sponsors (scrolling strip). `file` maps to /images/sponsors/<file>.webp and <file>-blanc.webp
+export const SPONSORS = [
+  { id: 'orange-digital-center', name: 'Orange Digital Center', file: 'orange-digital-center' },
+  { id: 'magic-hotels', name: 'Magic Hotels', file: 'magic-hotels' },
+  { id: 'mira', name: 'Mira', file: 'mira' },
+  { id: 'hlc-tech', name: 'HLC Tech', file: 'hlc-tech' },
+  { id: 'technical-partner', name: 'Technical Partner', file: 'partenaire-technique' },
+  { id: 'moulin-dor', name: "Moulin d'Or", file: 'moulin-dor' },
+  { id: 'max-chips', name: 'Maxxx Chips', file: 'max-chips' },
+  { id: 'takis', name: 'Takis', file: 'takis' },
+  { id: 'mad', name: 'MAD', file: 'mad' },
+  { id: 'power-cups', name: 'Power Cups', file: 'power-cups' },
+];
+
+// Institutional partners (static row, same shine treatment).
+export const PARTNERS = [
+  { id: 'insat', name: 'INSAT', file: 'insat' },
+  { id: 'insat-ieee-sb', name: 'INSAT IEEE Student Branch', file: 'insat-ieee-sb' },
+  { id: 'ias-tunisia-section', name: 'IEEE IAS Tunisia Section', file: 'ias-tunisia-section' },
+  { id: 'ias-insat-sb', name: 'IEEE IAS INSAT SBC', file: 'ias-insat-sb' },
+];
+
+export const CHAPTER_VISION = {
+  mission:
+    'To link research to practice by putting INSAT engineering students in direct contact with real industry: factory floors, certified technical training, and the global IEEE IAS network.',
+  vision:
+    'To be the reference student chapter in Tunisia for industry-ready engineers, where every member leaves with field experience, a professional network, and the confidence to solve real industrial problems.',
+};
+
+// Short presentation of each executive role (shown under the officers carousel).
+export const OFFICER_BIOS = {
+  'youssef-mhamdi':
+    'Steers the chapter’s vision for the mandate, represents IEEE IAS INSAT across the Tunisia Section and Region 8, and keeps every committee moving in the same direction.',
+  'dalila-zaiter':
+    'Grows and cares for the community: recruitment, member onboarding, and the moments that turn new INSAT students into active IAS engineers.',
+  'mayssem-hergli':
+    'Designs the technical program, from certified workshops and Summer School tracks to the challenges of the Industrial Bootcamp.',
+  'eya-touati':
+    'Keeps the chapter organized: meeting minutes, official correspondence, reporting to IEEE, and the memory of every decision.',
+  'youssef-atig':
+    'Manages the budget and sponsorship funds so every visit, workshop and competition is financed transparently and sustainably.',
+  'mohamed-amine-aissaoui':
+    'Shapes how the chapter looks and speaks: visual identity, event coverage, and every post that tells the IAS INSAT story.',
+  'eya-jendoubi':
+    'Opens factory doors: plans industrial visits with partner companies and handles the logistics that get members onto real production floors.',
+};

@@ -1,0 +1,195 @@
+@use '../../styles/tokens' as *;
+
+$ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+.band {
+  position: relative;
+}
+
+.wave {
+  margin-bottom: 3rem;
+}
+
+.grid {
+  display: grid;
+  gap: 2.5rem;
+
+  @media (min-width: $bp-lg) {
+    grid-template-columns: 1.1fr 1fr;
+    gap: 4rem;
+    align-items: center;
+  }
+}
+
+
+.title {
+  font-family: var(--font-display), Georgia, serif;
+  font-size: clamp(2rem, 4.4vw, 3.4rem);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+  margin-bottom: 1.25rem;
+  max-width: 14ch;
+
+  span {
+    color: #00964d;
+  }
+}
+
+.text {
+  max-width: 520px;
+  font-size: 1rem;
+  line-height: 1.7;
+  color: var(--text-muted);
+  margin-bottom: 2rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.9rem;
+}
+
+.panel {
+  border-radius: 14px;
+  background: linear-gradient(180deg, #121916 0%, #0c110f 100%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.channels {
+  list-style: none;
+
+  li + li {
+    border-top: 1px solid rgba(255, 255, 255, 0.07);
+  }
+}
+
+.channel {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-height: 76px;
+  padding: 1rem 1.4rem;
+  overflow: hidden;
+  transition: background-color 0.3s ease;
+
+  // Scan line sweeping across the row on hover.
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(0, 150, 77, 0.16), transparent);
+    transform: translateX(-100%);
+    transition: transform 0.6s $ease;
+  }
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.02);
+
+    &::before {
+      transform: translateX(100%);
+    }
+
+    .channelIcon {
+      color: #ffffff;
+      background: #00964d;
+      border-color: #00964d;
+    }
+
+    .channelArrow {
+      color: #22c574;
+      transform: translate(3px, -3px);
+    }
+  }
+
+  &:focus-visible {
+    outline: 2px solid #22c574;
+    outline-offset: -4px;
+  }
+}
+
+// Dark-green icon tile with corner screws (ui/IconPlate); the hover fill is set above.
+.channelIcon {
+  color: #22c574;
+  border-color: rgba(0, 150, 77, 0.3);
+}
+
+.channelText {
+  display: grid;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.channelKey {
+  font-family: var(--font-label), sans-serif;
+  font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.channelValue {
+  font-size: 0.98rem;
+  color: #ffffff;
+  overflow-wrap: anywhere;
+}
+
+.channelArrow {
+  margin-left: auto;
+  flex-shrink: 0;
+  color: rgba(255, 255, 255, 0.35);
+  transition: transform 0.3s $ease, color 0.25s ease;
+}
+
+.socials {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.4rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  background: rgba(0, 0, 0, 0.2);
+}
+
+.socialsLabel {
+  font-family: var(--font-label), sans-serif;
+  font-size: 0.88rem;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.socialRow {
+  display: flex;
+  gap: 0.5rem;
+}
+
+// The link is just a hit area; the screwed plate inside reacts to the pointer.
+.social {
+  display: block;
+  border-radius: 7px;
+
+  &:focus-visible {
+    outline: 2px solid #22c574;
+    outline-offset: 3px;
+  }
+}
+
+// Same look as before the screws: neutral outline at rest, green on hover.
+.social .socialPlate {
+  border-radius: 8px;
+  color: rgba(255, 255, 255, 0.75);
+  background: transparent;
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+.social:hover .socialPlate,
+.social:focus-visible .socialPlate {
+  color: #ffffff;
+  border-color: #00964d;
+  background: rgba(0, 150, 77, 0.14);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .channel::before {
+    display: none;
+  }
+}

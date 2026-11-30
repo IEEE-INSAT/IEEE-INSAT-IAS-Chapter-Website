@@ -1,0 +1,57 @@
+@keyframes caretBlink {
+  0%,
+  45% {
+    opacity: 1;
+  }
+  55%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.line {
+  font-family: var(--font-heading), system-ui, sans-serif;
+  font-size: clamp(1.05rem, 1.75vw, 1.35rem);
+  font-weight: 500;
+  line-height: 1.45;
+  letter-spacing: -0.005em;
+  min-height: 2.9em; // room for a wrapped second line, so nothing below jumps
+}
+
+.prefix {
+  color: rgba(255, 255, 255, 0.62);
+}
+
+.word {
+  background: linear-gradient(90deg, #22c574 0%, #00964d 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-weight: 600;
+}
+
+.caret {
+  display: inline-block;
+  width: 2px;
+  height: 1.05em;
+  margin-left: 3px;
+  vertical-align: -0.16em;
+  border-radius: 1px;
+  background: #22c574;
+  box-shadow: 0 0 8px rgba(34, 197, 116, 0.55);
+  animation: caretBlink 1.05s steps(1, end) infinite;
+
+  // solid while the hand is on the keys, blinking while it rests
+  &.busy {
+    animation: none;
+  }
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

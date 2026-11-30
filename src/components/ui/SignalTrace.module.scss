@@ -1,0 +1,127 @@
+// Sweep window = [tail, head]. Each edge is a clipping layer translated by the
+// compositor, with a child translated the opposite way so the curve stays still.
+// Timing matches the former Motion animation: easeInOut per segment.
+$bleed: 14px; // room above/below so the glow stroke is never clipped vertically
+$ease: cubic-bezier(0.42, 0, 0.58, 1);
+
+@keyframes headEdge {
+  0% { transform: translateX(-100%); animation-timing-function: $ease; }
+  44%, 100% { transform: translateX(0); }
+}
+
+@keyframes headCounter {
+  0% { transform: translateX(100%); animation-timing-function: $ease; }
+  44%, 100% { transform: translateX(0); }
+}
+
+@keyframes tailEdge {
+  0%, 44% { transform: translateX(0); animation-timing-function: $ease; }
+  88%, 100% { transform: translateX(100%); }
+}
+
+@keyframes tailCounter {
+  0%, 44% { transform: translateX(0); animation-timing-function: $ease; }
+  88%, 100% { transform: translateX(-100%); }
+}
+
+.trace {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 40px;
+}
+
+.svg {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  overflow: visible;
+
+  path {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+}
+
+.tail,
+.head {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -$bleed;
+  bottom: -$bleed;
+  overflow: hidden;
+  will-change: transform;
+  animation: var(--cycle, 3.2s) linear infinite;
+}
+
+// Each counter layer sits back on the trace's own box (the clip layers bleed out).
+.tailInner,
+.headInner {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: $bleed;
+  bottom: $bleed;
+  will-change: transform;
+  animation: var(--cycle, 3.2s) linear infinite;
+}
+
+.tail { animation-name: tailEdge; }
+.tailInner { animation-name: tailCounter; }
+.head { animation-name: headEdge; }
+.headInner { animation-name: headCounter; }
+
+// Faint permanent rail so the divider never fully vanishes between sweeps.
+.rail {
+  stroke: rgba(255, 255, 255, 0.07);
+  stroke-width: 1;
+}
+
+.glow,
+.line {
+  // Butt caps: no leftover dot at the ends of the window.
+  stroke-linecap: butt !important;
+}
+
+// The glow is a wide translucent stroke, not a CSS filter.
+.glow {
+  stroke: rgba(46, 230, 140, 0.16);
+  stroke-width: 9;
+}
+
+.line {
+  stroke: #5dffa8;
+  stroke-width: 2.4;
+}
+
+// Quieter variant for dividers (page headers, footer).
+.soft {
+  height: 28px;
+
+  .glow {
+    stroke: rgba(46, 230, 140, 0.1);
+    stroke-width: 6;
+  }
+
+  .line {
+    stroke: rgba(93, 255, 168, 0.75);
+    stroke-width: 1.6;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tail,
+  .tailInner,
+  .head,
+  .headInner {
+    animation: none !important;
+  }
+}

@@ -18,6 +18,7 @@ export default async function ActivitiesPage() {
   return (
     <main>
       <PageHeader
+        traceAt={0.34}
         eyebrow="02 / ACTIVITIES & VISITS · ARCHIVE"
         title="Chapter"
         accent="Activities."

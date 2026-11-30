@@ -1,0 +1,147 @@
+@use '../../styles/tokens' as *;
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+
+  @media (min-width: $bp-md) {
+    gap: 1rem;
+  }
+
+  @media (min-width: $bp-lg) {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.25rem;
+  }
+}
+
+// Instrument plate: brushed dark metal with a bevel.
+.card {
+  position: relative;
+  padding: 1.2rem 0.8rem 1.1rem;
+  border-radius: 12px;
+
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.012) 0 1px, transparent 1px 3px),
+    linear-gradient(180deg, #151c19 0%, #0e1311 100%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.4),
+    0 18px 36px -18px rgba(0, 0, 0, 0.8);
+  transition: border-color 0.3s ease;
+
+  @media (min-width: $bp-md) {
+    padding: 1.6rem 1.4rem 1.5rem;
+  }
+
+  &:hover {
+    border-color: rgba(0, 150, 77, 0.4);
+  }
+}
+
+.dial {
+  display: block;
+  width: 100%;
+  max-width: 220px;
+  margin: 0 auto 0.4rem;
+  overflow: visible;
+}
+
+.track {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.07);
+  stroke-width: 8;
+  stroke-linecap: round;
+}
+
+.fill {
+  fill: none;
+  stroke: #00964d;
+  stroke-width: 8;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 6px rgba(0, 150, 77, 0.6));
+}
+
+.tick {
+  stroke: rgba(255, 255, 255, 0.22);
+  stroke-width: 1;
+}
+
+.tickMajor {
+  stroke: rgba(255, 255, 255, 0.6);
+  stroke-width: 1.6;
+}
+
+.scaleText {
+  fill: rgba(255, 255, 255, 0.42);
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 9px;
+}
+
+.needle {
+  fill: #f2f5f3;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.6));
+}
+
+.hub {
+  fill: #0b100e;
+  stroke: rgba(255, 255, 255, 0.35);
+  stroke-width: 1.2;
+}
+
+.hubDot {
+  fill: #22c574;
+}
+
+.readout {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-bottom: 0.9rem;
+  padding: 0.35rem 0.75rem;
+  border-radius: 6px;
+  background: #050807;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06), inset 0 0 14px rgba(0, 150, 77, 0.1);
+}
+
+.value {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: clamp(1.7rem, 3vw, 2.15rem);
+  font-weight: 500;
+  line-height: 1.1;
+  color: #5dffa8;
+  text-shadow: 0 0 12px rgba(0, 200, 100, 0.45);
+}
+
+.unit {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  color: rgba(93, 255, 168, 0.6);
+}
+
+.label {
+  text-align: center;
+  font-size: 1rem;
+  font-weight: 600;
+  margin-bottom: 0.25rem;
+}
+
+.detail {
+  display: none;
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+
+  @media (min-width: $bp-sm) {
+    display: block;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    transition: none;
+  }
+}

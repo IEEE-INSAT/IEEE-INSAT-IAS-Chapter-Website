@@ -1,6 +1,8 @@
+import SignalTrace from '@/components/ui/SignalTrace';
 import styles from './PageHeader.module.scss';
 
-export default function PageHeader({ eyebrow, title, accent, description }) {
+// `traceAt` places the IAS pulse of the looping divider (0–1), so each page differs.
+export default function PageHeader({ eyebrow, title, accent, description, traceAt = 0.72 }) {
   return (
     <section className={styles.header}>
       <div className={`container ${styles.inner}`}>
@@ -10,6 +12,7 @@ export default function PageHeader({ eyebrow, title, accent, description }) {
         </h1>
         <span className={styles.hairline} aria-hidden="true" />
         {description && <p className={styles.description}>{description}</p>}
+        <SignalTrace tone="soft" at={traceAt} amp={12} period={3.2} className={styles.trace} />
       </div>
     </section>
   );

@@ -1,8 +1,25 @@
 @use '../../styles/tokens' as *;
 
+$ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+// Transform only (the glow is static and scales with the coal): animating
+// box-shadow forced a repaint of the area on every frame.
+@keyframes emberPulse {
+  0%, 100% { transform: scale(1); }
+  45% { transform: scale(1.18); }
+  70% { transform: scale(0.94); }
+}
+
+@keyframes emberSpark {
+  0% { transform: translate(0, 0) scale(1); opacity: 0; }
+  20% { opacity: 1; }
+  100% { transform: translate(var(--dx, 3px), -16px) scale(0.3); opacity: 0; }
+}
+
 .section {
+  position: relative;
   padding-block: 4rem;
-  background: var(--bg);
+  background: var(--bg-section);
   border-bottom: 1px solid var(--border);
 
   @media (min-width: $bp-lg) {
@@ -11,12 +28,24 @@
 }
 
 .sectionAlt {
+  position: relative;
   padding-block: 4rem;
-  background: var(--bg-alt);
+  background: var(--bg-section-alt);
   border-bottom: 1px solid var(--border);
 
   @media (min-width: $bp-lg) {
     padding-block: 5.5rem;
+  }
+}
+
+// Sections that host the ripple grid: content sits above it.
+.rippleSection {
+  isolation: isolate;
+  overflow: hidden;
+
+  > :global(.container) {
+    position: relative;
+    z-index: 1;
   }
 }
 
@@ -34,253 +63,26 @@
   }
 }
 
-.eyebrow {
-  display: inline-block;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 0.8rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--color-primary-accent);
-  margin-bottom: 0.55rem;
-}
-
 .sectionTitle {
   font-size: clamp(1.65rem, 3.6vw, 2.5rem);
   font-weight: 700;
-  max-width: 640px;
+  max-width: 780px;
 }
 
-.inlineLink {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  min-height: 44px;
-  font-family: var(--font-heading), sans-serif;
-  font-size: 0.92rem;
-  font-weight: 600;
-  color: var(--color-primary-accent);
-  transition: gap 0.2s ease, opacity 0.2s ease;
-
-  &:hover {
-    gap: 0.7rem;
-  }
-}
-
-// 1. Stats grid
-.statsGrid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 1rem;
-
-  @media (min-width: $bp-lg) {
-    grid-template-columns: repeat(4, 1fr);
-    gap: 1.25rem;
-  }
-}
-
-.statCard {
-  position: relative;
-  padding: 1.5rem 1.25rem;
-  border-radius: $radius-md;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-top: 3px solid var(--color-primary);
-  box-shadow: var(--shadow-card);
-}
-
-.statValue {
-  display: block;
-  font-family: var(--font-heading), sans-serif;
-  font-size: clamp(2rem, 4vw, 2.85rem);
-  font-weight: 700;
-  color: var(--color-primary);
-  line-height: 1;
-  margin-bottom: 0.5rem;
-}
-
-.statLabel {
-  font-size: 1rem;
-  font-weight: 600;
-  margin-bottom: 0.25rem;
-}
-
-.statDetail {
-  font-size: 0.84rem;
-  color: var(--text-muted);
-}
-
-// 2. Pillars
-.pillarsGrid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 1.25rem;
-
-  @media (min-width: $bp-lg) {
-    grid-template-columns: repeat(3, 1fr);
-  }
-}
-
-.pillarCard {
-  display: flex;
-  flex-direction: column;
-  padding: 1.75rem;
-  border-radius: $radius-md;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  transition: border-color 0.2s ease, transform 0.2s ease;
-
-  &:hover {
-    border-color: var(--color-primary);
-    transform: translateY(-3px);
-  }
-}
-
-.pillarTop {
-  display: flex;
-  align-items: center;
-  gap: 0.85rem;
-  margin-bottom: 1.25rem;
-}
-
-.pillarNum {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 0.9rem;
-  font-weight: 700;
-  color: var(--color-primary-accent);
-}
-
-.pillarRule {
-  flex: 1;
-  height: 1px;
-  background: var(--border);
-}
-
-.pillarTitle {
-  font-size: 1.25rem;
-  font-weight: 700;
-  margin-bottom: 0.7rem;
-}
-
-.pillarDesc {
-  font-size: 0.94rem;
-  color: var(--text-muted);
-  margin-bottom: 1.35rem;
-  flex: 1;
-}
-
-.pillarMeta {
-  font-family: var(--font-heading), sans-serif;
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: var(--color-primary-accent);
-}
-
-// 3. Events grid
-.eventsGrid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 1.35rem;
-
-  @media (min-width: $bp-md) {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-  @media (min-width: $bp-lg) {
-    grid-template-columns: repeat(3, 1fr);
-  }
-}
-
-.eventCard {
-  display: flex;
-  flex-direction: column;
-  border-radius: $radius-md;
-  overflow: hidden;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  box-shadow: var(--shadow-card);
-  transition: border-color 0.22s ease, transform 0.22s ease;
-
-  &:hover {
-    border-color: var(--color-primary);
-    transform: translateY(-3px);
-
-    .eventImage {
-      transform: scale(1.04);
-    }
-  }
-}
-
-.eventImageWrap {
-  position: relative;
-  aspect-ratio: 16 / 10;
-  background: var(--bg-alt);
-  overflow: hidden;
-}
-
-.eventImage {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform 0.35s ease;
-}
-
-.eventBadge {
-  position: absolute;
-  top: 0.75rem;
-  left: 0.75rem;
-  padding: 0.25rem 0.65rem;
-  border-radius: 999px;
-  background: rgba(10, 13, 12, 0.82);
-  border: 1px solid rgba(0, 150, 77, 0.55);
-  color: #ffffff;
-  font-family: var(--font-heading), sans-serif;
-  font-size: 0.74rem;
-  font-weight: 600;
-}
-
-.eventBody {
-  display: flex;
-  flex-direction: column;
-  gap: 0.65rem;
-  padding: 1.25rem;
-  flex: 1;
-}
-
-.eventMeta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  font-size: 0.78rem;
-  color: var(--text-subtle);
-
-  span {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.3rem;
-  }
-}
-
-.eventTitle {
-  font-size: 1.1rem;
-  font-weight: 700;
-  line-height: 1.3;
-}
-
-.eventDesc {
-  font-size: 0.9rem;
-  color: var(--text-muted);
-}
-
-// 4. Bootcamp spotlight
+// ─── Bootcamp spotlight ─────────────────────────────────────────────────────
 .bootcampCard {
+  position: relative; // hosts the corner <Screws>
   display: grid;
   grid-template-columns: 1fr;
   border-radius: $radius-lg;
   overflow: hidden;
-  background: var(--surface);
-  border: 1px solid var(--color-primary-border);
-  box-shadow: var(--shadow-card);
+  background:
+    radial-gradient(120% 80% at 0% 100%, rgba(255, 120, 30, 0.07), transparent 55%),
+    linear-gradient(180deg, #141a17 0%, #0e1311 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.06),
+    0 30px 60px -36px rgba(0, 0, 0, 0.9);
 
   @media (min-width: $bp-lg) {
     grid-template-columns: 1.05fr 0.95fr;
@@ -299,19 +101,46 @@
   }
 }
 
+// Live ember: a glowing coal with sparks escaping from it.
 .bootcampTag {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  padding: 0.3rem 0.75rem;
-  border-radius: 999px;
-  background: var(--color-primary-soft);
-  border: 1px solid var(--color-primary-border);
-  color: var(--color-primary-accent);
-  font-family: var(--font-heading), sans-serif;
-  font-size: 0.8rem;
-  font-weight: 600;
-  margin-bottom: 1rem;
+  gap: 0.7rem;
+  margin-bottom: 1.1rem;
+  font-family: var(--font-label), sans-serif;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: #ffb26b;
+}
+
+.ember {
+  position: relative;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 40%, #ffe2b0, #ff9a3c 45%, #d9581a 100%);
+  box-shadow: 0 0 8px 1.5px rgba(255, 150, 50, 0.8);
+  animation: emberPulse 2.2s ease-in-out infinite;
+  will-change: transform;
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    left: 3px;
+    top: 0;
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: #ffb347;
+    box-shadow: 0 0 4px rgba(255, 150, 50, 0.9);
+    animation: emberSpark 1.8s ease-out infinite;
+  }
+
+  &::after {
+    --dx: -4px;
+    animation-delay: 0.9s;
+  }
 }
 
 .bootcampTitle {
@@ -322,265 +151,82 @@
 
 .bootcampSub {
   display: block;
-  font-size: clamp(1rem, 2vw, 1.25rem);
-  font-weight: 500;
-  color: var(--color-primary-accent);
-  margin-top: 0.3rem;
+  font-family: var(--font-display), Georgia, serif;
+  font-size: clamp(1.1rem, 2vw, 1.35rem);
+  font-weight: 600;
+  font-style: italic;
+  color: #ff9a3c;
+  margin-top: 0.4rem;
 }
 
 .bootcampText {
   color: var(--text-muted);
-  margin-bottom: 1.35rem;
+  margin-bottom: 1.6rem;
   max-width: 500px;
 }
 
+// Stat strip instead of chips.
 .bootcampFacts {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-bottom: 1.75rem;
+  gap: 0;
+  margin-bottom: 2rem;
 
-  span {
-    padding: 0.3rem 0.7rem;
-    border-radius: $radius-sm;
-    border: 1px solid var(--border);
-    background: var(--bg-alt);
-    font-family: var(--font-heading), sans-serif;
-    font-size: 0.8rem;
-    font-weight: 500;
+  div {
+    padding-right: 1.5rem;
+    margin-right: 1.5rem;
+    border-right: 1px solid rgba(255, 255, 255, 0.1);
+
+    &:last-child {
+      border-right: 0;
+      margin-right: 0;
+      padding-right: 0;
+    }
   }
-}
 
-.bootcampCta {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-height: 46px;
-  padding: 0.7rem 1.3rem;
-  border-radius: $radius-sm;
-  background: var(--color-primary);
-  color: #ffffff;
-  font-family: var(--font-heading), sans-serif;
-  font-weight: 600;
-  transition: background-color 0.2s ease, transform 0.2s ease;
+  dt {
+    font-family: var(--font-label), sans-serif;
+    font-size: 0.8rem;
+    color: rgba(255, 255, 255, 0.5);
+  }
 
-  &:hover {
-    background: var(--color-primary-hover);
-    transform: translateY(-2px);
+  dd {
+    font-family: var(--font-label), sans-serif;
+    font-size: 1.6rem;
+    font-weight: 600;
+    color: #ffffff;
   }
 }
 
 .bootcampMedia {
-  min-height: 260px;
-  background: var(--bg-alt);
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 300px;
+  padding: 2.5rem;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 50% 55%, rgba(255, 140, 30, 0.22) 0%, rgba(255, 90, 0, 0.06) 38%, transparent 65%),
+    linear-gradient(180deg, #0d0f14 0%, #07080b 100%);
 
   img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
+    position: relative;
+    width: min(78%, 340px);
+    height: auto;
+    filter: drop-shadow(0 0 28px rgba(255, 130, 30, 0.35));
+    transition: transform 0.8s $ease, filter 0.6s ease;
+  }
+
+  .bootcampCard:hover & img {
+    transform: translateY(-6px) scale(1.03);
+    filter: drop-shadow(0 0 40px rgba(255, 130, 30, 0.55));
   }
 }
 
-// 5. Board grid
-.boardGrid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 1.15rem;
-
-  @media (min-width: $bp-sm) {
-    grid-template-columns: repeat(2, 1fr);
+@media (prefers-reduced-motion: reduce) {
+  .ember,
+  .ember::before,
+  .ember::after {
+    animation: none;
   }
-
-  @media (min-width: $bp-lg) {
-    grid-template-columns: repeat(4, 1fr);
-  }
-}
-
-.officerCard {
-  border-radius: $radius-md;
-  overflow: hidden;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  transition: border-color 0.2s ease, transform 0.2s ease;
-
-  &:hover {
-    border-color: var(--color-primary);
-    transform: translateY(-3px);
-  }
-}
-
-.officerVisual {
-  position: relative;
-  aspect-ratio: 4 / 4.2;
-  background: #090d0b;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-bottom: 1px solid var(--border);
-  overflow: hidden;
-}
-
-.officerPhoto {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center 18%;
-  transition: transform 0.35s ease;
-}
-
-.officerMonogram {
-  width: 84px;
-  height: 84px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--color-primary-soft);
-  border: 1.5px solid var(--color-primary-border);
-  font-family: var(--font-heading), sans-serif;
-  font-size: 1.55rem;
-  font-weight: 700;
-  color: var(--color-primary-accent);
-  letter-spacing: 0.04em;
-}
-
-.officerBadge {
-  position: absolute;
-  left: 0.75rem;
-  bottom: 0.75rem;
-  padding: 0.22rem 0.6rem;
-  border-radius: 4px;
-  background: var(--color-primary);
-  color: #ffffff;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-}
-
-.officerInfo {
-  padding: 1.05rem 1.15rem;
-}
-
-.officerName {
-  font-size: 1.05rem;
-  font-weight: 700;
-  margin-bottom: 0.25rem;
-}
-
-.officerRole {
-  font-size: 0.84rem;
-  color: var(--text-muted);
-}
-
-// 6. Split Awards + Ecosystem
-.splitGrid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 1.5rem;
-
-  @media (min-width: $bp-lg) {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-.panel {
-  display: flex;
-  flex-direction: column;
-  padding: 2rem 1.5rem;
-  border-radius: $radius-md;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  box-shadow: var(--shadow-card);
-
-  @media (min-width: $bp-md) {
-    padding: 2.25rem;
-  }
-}
-
-.panelTitle {
-  font-size: clamp(1.35rem, 2.5vw, 1.75rem);
-  font-weight: 700;
-  margin-bottom: 1.5rem;
-}
-
-.awardsList {
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  margin-bottom: 1.5rem;
-  flex: 1;
-}
-
-.awardItem {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.75rem;
-  padding-bottom: 0.9rem;
-  border-bottom: 1px solid var(--border);
-
-  &:last-child {
-    border-bottom: none;
-    padding-bottom: 0;
-  }
-
-  strong {
-    display: block;
-    font-family: var(--font-heading), sans-serif;
-    font-size: 0.95rem;
-    margin-bottom: 0.15rem;
-  }
-
-  span {
-    font-size: 0.82rem;
-    color: var(--text-subtle);
-  }
-}
-
-.awardIcon {
-  color: var(--color-primary);
-  flex-shrink: 0;
-  margin-top: 2px;
-}
-
-.ecosystemList {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  margin-bottom: 1.5rem;
-  flex: 1;
-}
-
-.ecoItem {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.85rem;
-
-  h3 {
-    font-size: 0.98rem;
-    font-weight: 700;
-    margin-bottom: 0.15rem;
-  }
-
-  p {
-    font-size: 0.86rem;
-    color: var(--text-muted);
-  }
-}
-
-.ecoNum {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 30px;
-  height: 30px;
-  flex-shrink: 0;
-  border-radius: 6px;
-  background: var(--color-primary-soft);
-  border: 1px solid var(--color-primary-border);
-  color: var(--color-primary-accent);
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 0.76rem;
-  font-weight: 700;
 }

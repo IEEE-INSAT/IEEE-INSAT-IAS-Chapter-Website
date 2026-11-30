@@ -12,6 +12,7 @@ export default function BootcampPage() {
   return (
     <main>
       <PageHeader
+        traceAt={0.8}
         eyebrow="04 / FLAGSHIP CHALLENGE · 5 EDITIONS"
         title="Industrial"
         accent="Bootcamp."

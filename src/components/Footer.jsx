@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import SignalTrace from '@/components/ui/SignalTrace';
 import { ArrowUp, ArrowUpRight } from 'lucide-react';
 import { CHAPTER_INFO } from '@/lib/siteData';
 import styles from './Footer.module.scss';
@@ -174,6 +175,7 @@ export default function Footer() {
 
       {/* Subtle architectural bottom bar */}
       <div className="container">
+        <SignalTrace tone="soft" at={0.78} amp={10} period={3.4} />
         <div className={styles.bottomBar}>
           <p className={styles.copyright}>
             © {CHAPTER_INFO.mandate} IEEE IAS INSAT Student Branch Chapter. All rights reserved.

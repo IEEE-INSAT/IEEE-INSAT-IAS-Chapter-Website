@@ -1,0 +1,101 @@
+// Corner screws driven by one variable per screw, --amt (set by Screws.jsx springs):
+//   -0.15 pressed tight · 0 seated · 1 backed out 2½ turns, head standing proud
+//   of the plate on its threaded shank.
+// Light comes from the top-left: the highlight on the head never rotates,
+// only the slot does; lifting the head grows and pushes its shadow down-right.
+
+.screws {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.screw {
+  position: absolute;
+  width: var(--screw-size);
+  height: var(--screw-size);
+  // Lift of the head: seen from the front-right, a rising head drifts up-left
+  // and grows; the shank slices below interpolate the same path.
+  --lx: calc(var(--screw-size) * -0.46 * var(--amt, 0));
+  --ly: calc(var(--screw-size) * -0.64 * var(--amt, 0));
+  --ls: calc(var(--amt, 0) * 0.24);
+}
+
+.tl { top: var(--screw-inset); left: var(--screw-inset); }
+.tr { top: var(--screw-inset); right: var(--screw-inset); }
+.bl { bottom: var(--screw-inset); left: var(--screw-inset); }
+.br { bottom: var(--screw-inset); right: var(--screw-inset); }
+
+// Countersunk hole in the plate, revealed as the head rises off it.
+.hole {
+  position: absolute;
+  inset: -1px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 60% 60%, #020302 40%, #0a0e0c 75%);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.shadow {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.8);
+  transform: translate(
+      calc(var(--screw-size) * 0.3 * var(--amt, 0)),
+      calc(var(--screw-size) * 0.42 * var(--amt, 0))
+    )
+    scale(calc(1 + var(--amt, 0) * 0.25));
+  filter: blur(calc(0.4px + max(0, var(--amt, 0)) * 1.6px));
+  opacity: max(0, calc(0.4 + var(--amt, 0) * 0.45));
+}
+
+// Threaded shank: thin stacked slices whose dark rims read as thread ridges.
+.thread {
+  position: absolute;
+  inset: 20%;
+  border-radius: 50%;
+  // bright crest on each slice, dark root between them = visible threads
+  background: radial-gradient(circle at 62% 62%, #9aa7a1 0%, #5c6863 45%, #2b3330 85%);
+  box-shadow:
+    0 0 0 0.45px rgba(4, 6, 5, 0.85),
+    inset 0.4px 0.4px 0.6px rgba(255, 255, 255, 0.25);
+  transform: translate(calc(var(--lx) * var(--i)), calc(var(--ly) * var(--i)))
+    scale(calc(1 + var(--ls) * var(--i)));
+  opacity: clamp(0, calc(var(--amt, 0) * 6), 1);
+}
+
+.head {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 32%, #6a7770 0%, #3c4642 38%, #1b2220 78%);
+  box-shadow:
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.08),
+    inset -0.5px -0.8px 1px rgba(0, 0, 0, 0.55),
+    0 0 0 0.5px rgba(0, 0, 0, 0.5);
+  transform: translate(var(--lx), var(--ly)) scale(calc(1 + var(--ls)));
+}
+
+// 900deg per unit = 2½ turns anticlockwise when fully out
+.drive {
+  position: absolute;
+  inset: 0;
+  transform: rotate(calc(var(--slot) - var(--amt, 0) * 900deg));
+}
+
+.slot {
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  top: 50%;
+  height: max(1px, calc(var(--screw-size) * 0.14));
+  border-radius: 1px;
+  transform: translateY(-50%);
+  background: rgba(0, 0, 0, 0.75);
+  box-shadow: 0 0.5px 0 rgba(255, 255, 255, 0.1);
+}
+
+.cross {
+  transform: translateY(-50%) rotate(90deg);
+}

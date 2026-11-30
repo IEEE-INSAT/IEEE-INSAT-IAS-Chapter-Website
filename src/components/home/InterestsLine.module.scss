@@ -1,0 +1,241 @@
+@use '../../styles/tokens' as *;
+
+$ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+.line {
+  position: relative;
+}
+
+.drive {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 0;
+}
+
+// ─── Roller chain (drawn on a canvas, see InterestsLine.jsx) ───────────────────
+.chain {
+  position: absolute;
+  z-index: 0;
+  display: block;
+  max-width: none;
+  pointer-events: none;
+}
+
+// ─── Sprockets: one layer each, only .spin rotates (compositor, no repaint) ─────
+.sprocket {
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.55));
+  transition: filter 0.3s ease;
+
+  svg {
+    display: block;
+    max-width: none;
+    overflow: visible;
+  }
+}
+
+.spin {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+
+.sprocketStatic {
+  position: absolute;
+  inset: 0;
+}
+
+.teeth {
+  stroke: rgba(0, 0, 0, 0.5);
+  stroke-width: 0.7;
+}
+
+.chamfer {
+  fill: none;
+  stroke: rgba(0, 0, 0, 0.45);
+  stroke-width: 1.4;
+}
+
+.turning {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.05);
+  stroke-width: 0.6;
+}
+
+.hole {
+  fill: #0a0e0c;
+  stroke: rgba(255, 255, 255, 0.1);
+  stroke-width: 0.6;
+}
+
+.boss {
+  stroke: rgba(0, 0, 0, 0.5);
+  stroke-width: 0.8;
+}
+
+.bore {
+  fill: #070a09;
+}
+
+.setScrew {
+  fill: #1c2320;
+  stroke: rgba(255, 255, 255, 0.25);
+  stroke-width: 0.5;
+}
+
+.hubRing {
+  fill: none;
+  stroke: rgba(34, 197, 116, 0);
+  stroke-width: 1.4;
+  transition: stroke 0.3s ease;
+}
+
+.sprocketOn {
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 7px rgba(34, 197, 116, 0.45));
+
+  .hubRing {
+    stroke: rgba(34, 197, 116, 0.9);
+  }
+}
+
+.hanger {
+  stroke: rgba(255, 255, 255, 0.16);
+  stroke-width: 2;
+  stroke-dasharray: 2 3;
+  transition: stroke 0.25s ease;
+}
+
+.hangerOn {
+  stroke: rgba(34, 197, 116, 0.75);
+}
+
+// ─── Stations ───────────────────────────────────────────────────────────────
+.stations {
+  position: relative;
+  z-index: 1;
+  list-style: none;
+  display: grid;
+  gap: 1.25rem;
+  padding-left: 92px;
+
+  @media (min-width: $bp-lg) {
+    grid-template-columns: repeat(4, 1fr);
+    padding-left: 0;
+    padding-top: 100px;
+  }
+}
+
+.station {
+  position: relative;
+}
+
+.card {
+  position: relative;
+  height: 100%;
+  padding: 1.6rem 1.4rem 1.4rem;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #15281f 0%, #0e1a14 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+  outline: none;
+  // No CSS hover lift: <Screws> drives this card's transform (tilt toward the pointer).
+  transition: box-shadow 0.45s $ease;
+
+  .station:hover &,
+  &:focus-visible {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.06),
+      inset 0 0 0 1px rgba(0, 150, 77, 0.35),
+      0 24px 40px -22px rgba(0, 0, 0, 0.9);
+
+    .iconBox {
+      color: #ffffff;
+      background: #0e7444;
+      border-color: #0e7444;
+    }
+
+    .cardWave path {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  &:focus-visible {
+    outline: 2px solid #22c574;
+    outline-offset: 3px;
+  }
+}
+
+// IAS waveform that draws itself along the card's top edge on hover.
+.cardWave {
+  position: absolute;
+  left: 1.4rem;
+  right: 1.4rem;
+  top: -6px;
+  width: calc(100% - 2.8rem);
+  height: 12px;
+  overflow: visible;
+
+  path {
+    fill: none;
+    stroke: #22c574;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0.88;
+    filter: drop-shadow(0 0 4px rgba(34, 197, 116, 0.6));
+    transition: stroke-dashoffset 0.8s $ease;
+  }
+}
+
+.cardTop {
+  margin-bottom: 1.1rem;
+}
+
+// Dark-green icon tile with corner screws (ui/IconPlate); the hover fill is set above.
+.iconBox {
+  color: #22c574;
+}
+
+.title {
+  font-size: 1.08rem;
+  font-weight: 600;
+  margin-bottom: 0.55rem;
+}
+
+.desc {
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: var(--text-muted);
+  margin-bottom: 1rem;
+}
+
+.tags {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+
+  li {
+    padding: 0.22rem 0.6rem;
+    border-radius: 5px;
+    font-family: var(--font-label), sans-serif;
+    font-size: 0.74rem;
+    color: rgba(255, 255, 255, 0.72);
+    background: rgba(255, 255, 255, 0.04);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .cardWave path {
+    transition: none;
+  }
+}

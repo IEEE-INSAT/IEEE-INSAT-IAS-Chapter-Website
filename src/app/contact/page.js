@@ -14,6 +14,7 @@ export default function ContactPage() {
   return (
     <main className={styles.page}>
       <PageHeader
+        traceAt={0.5}
         eyebrow="05 / CONTACT · INSAT TUNIS"
         title="Get in"
         accent="Touch."

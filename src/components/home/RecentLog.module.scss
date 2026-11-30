@@ -1,0 +1,308 @@
+@use '../../styles/tokens' as *;
+
+$ease: cubic-bezier(0.22, 1, 0.36, 1);
+$row: 66px; // half the height of an entry: consecutive entries interleave
+$gutter: 60px; // width of the spine column
+
+.log {
+  display: grid;
+  gap: 2.5rem;
+
+  @media (min-width: $bp-lg) {
+    grid-template-columns: 1.25fr 1fr;
+    gap: 3.5rem;
+    align-items: center;
+  }
+}
+
+// ─── Timeline ───────────────────────────────────────────────────────────────
+.timeline {
+  position: relative;
+  padding-top: 34px; // room for the arrow head
+}
+
+.spine {
+  position: absolute;
+  top: 6px;
+  bottom: 0;
+  left: calc(#{$gutter} / 2 - 2px);
+  width: 4px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.12);
+
+  @media (min-width: $bp-lg) {
+    left: calc(50% - 2px);
+  }
+}
+
+// Arrow head: time runs upward, newest at the top.
+.arrow {
+  position: absolute;
+  top: -7px;
+  left: 50%;
+  width: 20px;
+  height: 20px;
+  border-top: 4px solid #22c574;
+  border-left: 4px solid #22c574;
+  transform: translateX(-50%) rotate(45deg);
+}
+
+.spineFill {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: #22c574;
+  box-shadow: 0 0 10px rgba(34, 197, 116, 0.55);
+  transform-origin: top;
+  transition: transform 0.6s $ease;
+}
+
+.events {
+  position: relative;
+  list-style: none;
+  display: grid;
+  grid-template-columns: $gutter 1fr;
+  row-gap: 0.75rem;
+
+  @media (min-width: $bp-lg) {
+    grid-template-columns: 1fr $gutter 1fr;
+    grid-auto-rows: $row;
+    row-gap: 0;
+  }
+}
+
+.event {
+  position: relative;
+  grid-column: 2;
+
+  @media (min-width: $bp-lg) {
+    // each entry spans two rows and starts one row after the previous one,
+    // on the other side of the spine: they interleave like a zipper
+    grid-row: calc(var(--i) + 1) / span 2;
+    padding-block: 5px;
+
+    &.right {
+      grid-column: 3;
+      padding-left: 10px;
+    }
+
+    &.left {
+      grid-column: 1;
+      padding-right: 10px;
+    }
+  }
+}
+
+// Node on the spine for each event.
+.node {
+  position: absolute;
+  top: 50%;
+  left: calc(#{$gutter} / -2 - 10px);
+  width: 20px;
+  height: 20px;
+  margin-top: -10px;
+  border-radius: 50%;
+  background: #0c1b14;
+  box-shadow:
+    inset 0 0 0 2px rgba(255, 255, 255, 0.28),
+    0 0 0 4px rgba(12, 27, 20, 0.9);
+  transition: box-shadow 0.3s ease, background-color 0.3s ease, transform 0.3s $ease;
+
+  @media (min-width: $bp-lg) {
+    .right > & {
+      left: calc(#{$gutter} / -2 - 10px);
+    }
+
+    .left > & {
+      left: auto;
+      right: calc(#{$gutter} / -2 - 10px);
+    }
+  }
+}
+
+.nodeOn {
+  background: #22c574;
+  box-shadow:
+    inset 0 0 0 2px #22c574,
+    0 0 0 4px rgba(12, 27, 20, 0.9),
+    0 0 14px rgba(34, 197, 116, 0.8);
+  transform: scale(1.15);
+}
+
+.entry {
+  position: relative;
+  display: grid;
+  grid-template-columns: 74px 1fr;
+  align-items: center;
+  gap: 0.9rem;
+  height: 100%;
+  min-height: 116px;
+  padding: 0.9rem 1.3rem;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #14261d 0%, #0e1a14 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+  transition: box-shadow 0.3s ease;
+
+  &:hover,
+  &.entryOn {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.06),
+      inset 0 0 0 1px rgba(34, 197, 116, 0.45),
+      0 14px 28px -18px rgba(0, 0, 0, 0.9);
+  }
+
+  &:focus-visible {
+    outline: 2px solid #22c574;
+    outline-offset: 3px;
+  }
+}
+
+.date {
+  display: grid;
+  justify-items: start;
+  line-height: 1.1;
+
+  strong {
+    font-family: var(--font-label), sans-serif;
+    font-size: 2rem;
+    font-weight: 600;
+    color: #ffffff;
+  }
+
+  span {
+    font-family: var(--font-label), sans-serif;
+    font-size: 0.8rem;
+    color: rgba(255, 255, 255, 0.55);
+  }
+}
+
+.entryBody {
+  display: grid;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.entryCat {
+  font-family: var(--font-label), sans-serif;
+  font-size: 0.8rem;
+  color: rgba(79, 224, 154, 0.85);
+}
+
+.entryTitle {
+  font-size: 1.12rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: rgba(255, 255, 255, 0.82);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  transition: color 0.25s ease;
+
+  .entry:hover &,
+  .entryOn & {
+    color: #ffffff;
+  }
+}
+
+// ─── Stack of prints ────────────────────────────────────────────────────────
+.viewer {
+  display: grid;
+  gap: 1.5rem;
+  order: -1; // phones: photo first, so tapping an event shows its picture above
+
+  @media (min-width: $bp-lg) {
+    order: 0;
+  }
+}
+
+.stack {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  // room for the prints waiting behind (offset up and to the right)
+  margin: 44px 52px 0 0;
+}
+
+.print {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 7px;
+  border-radius: 6px;
+  background: #e4e9e5; // photo-print border
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.4) inset,
+    0 18px 36px -16px rgba(0, 0, 0, 0.85);
+  transform-origin: 50% 60%;
+  will-change: transform;
+  transition:
+    transform 0.75s $ease,
+    opacity 0.45s ease;
+
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 2px;
+  }
+}
+
+// Darkens the prints further back (opacity only, composited).
+.shade {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: #06100b;
+  pointer-events: none;
+  transition: opacity 0.6s ease;
+}
+
+.caption {
+  min-height: 150px;
+}
+
+.captionCat {
+  display: inline-block;
+  margin-bottom: 0.45rem;
+  font-family: var(--font-label), sans-serif;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: #4fe09a;
+}
+
+.captionTitle {
+  font-size: clamp(1.2rem, 2.2vw, 1.55rem);
+  font-weight: 700;
+  margin-bottom: 0.45rem;
+}
+
+.captionText {
+  max-width: 62ch;
+  font-size: 0.92rem;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.72);
+  margin-bottom: 0.6rem;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.captionPlace {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.82rem;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .print,
+  .shade,
+  .spineFill {
+    transition-duration: 0.15s;
+  }
+}

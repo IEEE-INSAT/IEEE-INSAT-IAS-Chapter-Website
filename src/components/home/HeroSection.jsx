@@ -1,12 +1,29 @@
 'use client';
 
-import Link from 'next/link';
+import { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
-import { ArrowRight } from 'lucide-react';
-import { CHAPTER_INFO } from '@/lib/siteData';
+import IndustrialButton from '@/components/ui/IndustrialButton';
+import { INTRO_DONE_EVENT } from '@/components/intro/IntroSplash';
+import HeroMachine from './HeroMachine';
+import TypedLine from './TypedLine';
 import styles from './HeroSection.module.scss';
 
+const TYPED_WORDS = ['technical workshops', 'industrial visits', 'engineering challenges', 'hands-on bootcamps'];
+
 export default function HeroSection() {
+  // The tagline and buttons wait for the opening sequence to land its logo.
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    if (document.documentElement.dataset.intro !== 'on') {
+      setReady(true);
+      return undefined;
+    }
+    const onDone = () => setReady(true);
+    window.addEventListener(INTRO_DONE_EVENT, onDone);
+    return () => window.removeEventListener(INTRO_DONE_EVENT, onDone);
+  }, []);
+
   return (
     <section className={styles.hero} aria-labelledby="hero-heading">
       {/* Clean deep obsidian canvas with subtle architectural line (no background photo) */}
@@ -25,46 +42,47 @@ export default function HeroSection() {
       </svg>
 
       <div className={`container ${styles.content}`}>
-        <motion.div
-          className={styles.editorialBlock}
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-        >
-          <p className={styles.eyebrow}>
-            STUDENT BRANCH CHAPTER · MANDATE {CHAPTER_INFO.mandate}
-          </p>
-
+        <div className={styles.editorialBlock}>
           <h1 id="hero-heading" className={styles.title}>
-            IEEE <span className={styles.titleAccent}>IAS</span>
+            {/* the opening sequence lands its logo exactly on this image */}
+            <img
+              src="/images/logos/ias-insat-white-hd.webp"
+              alt="IEEE Industry Applications Society — INSAT Student Branch Chapter"
+              className={styles.logo}
+              width={1101}
+              height={870}
+              data-intro-target="hero"
+              fetchPriority="high"
+            />
           </h1>
 
-          <div className={styles.subBrandRow}>
-            <span className={styles.hairline} aria-hidden="true" />
-            <span className={styles.subBrand}>I N S A T &nbsp; C H A P T E R</span>
-          </div>
+          <motion.div
+            initial={false}
+            animate={ready ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
+            transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1], delay: 0.05 }}
+          >
+            <TypedLine prefix="Linking research to practice through" words={TYPED_WORDS} play={ready} />
+          </motion.div>
 
-          <p className={styles.lead}>
-            A student engineering community at INSAT bridging academic research
-            and real industrial practice through technical workshops, field
-            visits, and engineering challenges.
-          </p>
+          <motion.div
+            className={styles.ctaRow}
+            initial={false}
+            animate={ready ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
+            transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1], delay: 0.18 }}
+          >
+            <IndustrialButton href="/about" size="lg">Discover the chapter</IndustrialButton>
+            <IndustrialButton href="/activities" variant="ghost" size="lg">
+              Our activities
+            </IndustrialButton>
+          </motion.div>
+        </div>
 
-          <div className={styles.ctaRow}>
-            <Link href="/about" className={styles.primaryCta}>
-              Discover the chapter
-            </Link>
-            <Link href="/activities" className={styles.secondaryCta}>
-              <span>Our activities</span>
-              <ArrowRight size={15} aria-hidden="true" />
-            </Link>
-          </div>
-        </motion.div>
+        <div className={styles.machineCol}>
+          <HeroMachine />
+        </div>
       </div>
 
       <div className={`container ${styles.bottomMeta}`}>
-        <span className={styles.metaLeft}>INSAT · Centre Urbain Nord, Tunis</span>
-
         <a
           href="#impact"
           className={styles.scrollMouse}
@@ -72,8 +90,6 @@ export default function HeroSection() {
         >
           <span className={styles.scrollWheel} aria-hidden="true" />
         </a>
-
-        <span className={styles.metaRight}>Industry Applications Society</span>
       </div>
     </section>
   );

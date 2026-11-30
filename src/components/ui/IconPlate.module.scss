@@ -1,0 +1,20 @@
+// Icon tile in the site's dark-green style; the screws (ui/IconPlate) sit in its corners.
+// Parents can override colours on hover (see InterestsLine, ContactBand).
+.plate {
+  position: relative;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: var(--plate);
+  height: var(--plate);
+  border-radius: 9px;
+  color: #22c574;
+  background: rgba(0, 150, 77, 0.1);
+  border: 1px solid rgba(0, 150, 77, 0.28);
+  transition: color 0.25s ease, background-color 0.25s ease, border-color 0.25s ease;
+}
+
+.icon {
+  position: relative;
+  z-index: 2;
+}

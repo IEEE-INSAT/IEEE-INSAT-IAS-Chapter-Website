@@ -1,0 +1,27 @@
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.75rem;
+  font-family: var(--font-label), system-ui, sans-serif;
+  font-size: 0.95rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.glyph {
+  flex-shrink: 0;
+  width: 32px;
+  height: 13px;
+  overflow: visible;
+
+  path {
+    fill: none;
+    stroke: #22c574;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    filter: drop-shadow(0 0 4px rgba(34, 197, 116, 0.55));
+  }
+}

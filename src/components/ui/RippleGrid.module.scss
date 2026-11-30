@@ -1,0 +1,38 @@
+// Background grid: faint and blurred everywhere; around the cursor a fixed-radius
+// spotlight shows the blocks sharply (drawn on the canvas, see RippleGrid.jsx).
+.grid {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  // Fade the grid toward the section edges so it never looks like a hard pattern.
+  -webkit-mask-image: radial-gradient(ellipse 75% 70% at 50% 50%, #000 35%, transparent 100%);
+  mask-image: radial-gradient(ellipse 75% 70% at 50% 50%, #000 35%, transparent 100%);
+}
+
+// The static grid lines, softened by a blur (painted once, never animated).
+.haze {
+  position: absolute;
+  inset: -4px;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 46px 46px;
+  background-position: 4px 4px;
+  filter: blur(1.6px);
+}
+
+.canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  max-width: none;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+
+  .grid[data-lit] & {
+    opacity: 1;
+  }
+}

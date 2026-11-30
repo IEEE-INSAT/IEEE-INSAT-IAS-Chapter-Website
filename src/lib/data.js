@@ -5,6 +5,7 @@ import { createPublicClient } from '@/lib/supabase/server';
 import { ALL_EVENTS, GALLERY_PHOTOS } from '@/lib/catalogData';
 import {
   EXECUTIVE_BOARD_2026_2027,
+  FEATURED_COVERS,
   FEATURED_EVENTS,
   PREVIOUS_BOARD_2025_2026,
 } from '@/lib/siteData';
@@ -73,21 +74,23 @@ export const getPublicFeaturedEvents = cache(
     const withPhotos = events.filter((e) => e.photos && e.photos.length > 0);
     if (withPhotos.length === 0) return FEATURED_EVENTS;
 
-    return withPhotos.slice(0, 6).map((e) => ({
-      id: e.id,
-      title: e.title,
-      date: e.date,
-      category: e.category,
-      location: e.location || 'INSAT, Tunis',
-      description: e.description,
-      media: {
-        source: e.photos[0].startsWith('http') || !e.photos[0].startsWith('/')
-          ? 'cloudinary'
-          : 'local',
-        path: e.photos[0],
-        alt: `${e.title} — IEEE IAS INSAT`,
-      },
-    }));
+    return withPhotos.slice(0, 6).map((e) => {
+      const cover = FEATURED_COVERS[e.id];
+      const path = cover?.path || e.photos[0];
+      return {
+        id: e.id,
+        title: e.title,
+        date: e.date,
+        category: e.category,
+        location: e.location || 'INSAT, Tunis',
+        description: e.description,
+        media: {
+          source: path.startsWith('http') || !path.startsWith('/') ? 'cloudinary' : 'local',
+          path,
+          alt: cover?.alt || `${e.title} — IEEE IAS INSAT`,
+        },
+      };
+    });
   }
 );
 

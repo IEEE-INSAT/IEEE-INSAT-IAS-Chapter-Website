@@ -6,14 +6,26 @@ import { usePathname, useSearchParams } from 'next/navigation';
 import { Menu, X } from 'lucide-react';
 import styles from './Navbar.module.scss';
 
-// 6 staggered steam puffs starting at 0.42s, spaced every 0.42s over a 2.5s loop
+// Staggered smoke puffs over a 3.2s loop. Sizes, shapes and wind drift vary so the
+// plume reads as real smoke (rising, widening, bending with the wind) instead of bubbles.
 const STEAM_PUFFS = [
-  { delay: '0.42s', driftX: '-14px', driftY: '-26px', scaleEnd: 1.55 },
-  { delay: '0.84s', driftX: '-20px', driftY: '-31px', scaleEnd: 1.75 },
-  { delay: '1.26s', driftX: '-11px', driftY: '-24px', scaleEnd: 1.45 },
-  { delay: '1.68s', driftX: '-23px', driftY: '-33px', scaleEnd: 1.85 },
-  { delay: '2.10s', driftX: '-16px', driftY: '-28px', scaleEnd: 1.6 },
-  { delay: '2.52s', driftX: '-19px', driftY: '-30px', scaleEnd: 1.7 },
+  { delay: '0.30s', size: 11, driftX: '-26px', driftY: '-17px', scaleEnd: 2.0, spin: '40deg', shape: '58% 42% 55% 45%' },
+  { delay: '0.65s', size: 14, driftX: '-36px', driftY: '-21px', scaleEnd: 2.3, spin: '-30deg', shape: '45% 55% 40% 60%' },
+  { delay: '1.00s', size: 10, driftX: '-22px', driftY: '-15px', scaleEnd: 1.8, spin: '55deg', shape: '60% 40% 50% 50%' },
+  { delay: '1.35s', size: 15, driftX: '-40px', driftY: '-22px', scaleEnd: 2.4, spin: '-45deg', shape: '50% 50% 62% 38%' },
+  { delay: '1.70s', size: 12, driftX: '-30px', driftY: '-18px', scaleEnd: 2.1, spin: '25deg', shape: '42% 58% 48% 52%' },
+  { delay: '2.05s', size: 13, driftX: '-34px', driftY: '-20px', scaleEnd: 2.2, spin: '-20deg', shape: '55% 45% 42% 58%' },
+  { delay: '2.40s', size: 10, driftX: '-24px', driftY: '-16px', scaleEnd: 1.9, spin: '35deg', shape: '48% 52% 58% 42%' },
+  { delay: '2.75s', size: 14, driftX: '-38px', driftY: '-21px', scaleEnd: 2.3, spin: '-50deg', shape: '62% 38% 46% 54%' },
+];
+
+// Phoenix embers for the Bootcamp button (rise from the bottom edge on hover).
+const EMBERS = [
+  { left: '14%', delay: '0s', drift: '-6px', size: 3 },
+  { left: '32%', delay: '0.45s', drift: '5px', size: 2 },
+  { left: '50%', delay: '0.2s', drift: '-3px', size: 3 },
+  { left: '68%', delay: '0.7s', drift: '6px', size: 2 },
+  { left: '86%', delay: '0.35s', drift: '-5px', size: 3 },
 ];
 
 function VisitsSmokestack({ puffsRunning }) {
@@ -27,14 +39,19 @@ function VisitsSmokestack({ puffsRunning }) {
               className={styles.steamPuff}
               style={{
                 animationDelay: puff.delay,
+                width: `${puff.size}px`,
+                height: `${puff.size}px`,
+                borderRadius: puff.shape,
                 '--drift-x': puff.driftX,
                 '--drift-y': puff.driftY,
                 '--scale-end': puff.scaleEnd,
+                '--spin': puff.spin,
               }}
             />
           ))}
       </span>
 
+      <span className={styles.heatGlow} />
       <svg
         className={styles.chimneySvg}
         viewBox="0 0 24 22"
@@ -44,17 +61,26 @@ function VisitsSmokestack({ puffsRunning }) {
         xmlns="http://www.w3.org/2000/svg"
       >
         <defs>
-          <linearGradient id="ias-smokestack-visits" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="#006634" />
-            <stop offset="38%" stopColor="#00964D" />
-            <stop offset="68%" stopColor="#19b869" />
-            <stop offset="100%" stopColor="#00733b" />
+          <linearGradient id="ias-smokestack-visits" x1="0" y1="1" x2="0" y2="0">
+            <stop offset="0%" stopColor="#15925a" />
+            <stop offset="100%" stopColor="#0e7444" />
+          </linearGradient>
+          {/* cylindrical shading: dark edges, soft highlight left of centre */}
+          <linearGradient id="ias-smokestack-shade" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stopColor="rgba(0,0,0,0.35)" />
+            <stop offset="38%" stopColor="rgba(255,255,255,0.14)" />
+            <stop offset="62%" stopColor="rgba(255,255,255,0)" />
+            <stop offset="100%" stopColor="rgba(0,0,0,0.38)" />
           </linearGradient>
         </defs>
 
         <path
           d="M1 22 C6.8 22 8.2 19.2 8.6 15.5 L9.5 1.8 C9.55 1.1 10.0 0.8 10.6 0.8 H13.4 C14.0 0.8 14.45 1.1 14.5 1.8 L15.4 15.5 C15.8 19.2 17.2 22 23 22 Z"
           fill="url(#ias-smokestack-visits)"
+        />
+        <path
+          d="M8.6 15.5 L9.5 1.8 C9.55 1.1 10.0 0.8 10.6 0.8 H13.4 C14.0 0.8 14.45 1.1 14.5 1.8 L15.4 15.5 Z"
+          fill="url(#ias-smokestack-shade)"
         />
         <rect x="9.35" y="1.0" width="5.3" height="1.3" rx="0.65" fill="#062214" />
         <rect x="9.05" y="5.4" width="5.9" height="1.1" rx="0.55" fill="rgba(220, 236, 228, 0.34)" />
@@ -104,6 +130,7 @@ function NavbarContent() {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [puffsRunning, setPuffsRunning] = useState(false);
+  const [visitsHover, setVisitsHover] = useState(false);
 
   const category = searchParams?.get('category') || '';
   const isHome = pathname === '/';
@@ -114,14 +141,15 @@ function NavbarContent() {
   const isBootcamp = pathname === '/bootcamp' || pathname.startsWith('/bootcamp/');
 
   // Keep puffs mounted briefly on exit so .plumeEmitter can fade them out smoothly (0ms -> 150ms)
+  const smoking = isVisits || visitsHover;
   useEffect(() => {
-    if (isVisits) {
+    if (smoking) {
       setPuffsRunning(true);
-      return;
+      return undefined;
     }
     const timer = setTimeout(() => setPuffsRunning(false), 180);
     return () => clearTimeout(timer);
-  }, [isVisits]);
+  }, [smoking]);
 
   useEffect(() => {
     setMenuOpen(false);
@@ -167,6 +195,7 @@ function NavbarContent() {
               className={styles.iasLogo}
               width={150}
               height={118}
+              data-intro-target="nav"
             />
           </Link>
         </div>
@@ -206,7 +235,22 @@ function NavbarContent() {
             className={`${styles.bootcampPill} ${isBootcamp ? styles.bootcampActive : ''}`}
             aria-current={isBootcamp ? 'page' : undefined}
           >
-            Bootcamp
+            <span className={styles.embers} aria-hidden="true">
+              {EMBERS.map((ember, index) => (
+                <span
+                  key={index}
+                  className={styles.ember}
+                  style={{
+                    left: ember.left,
+                    width: `${ember.size}px`,
+                    height: `${ember.size}px`,
+                    animationDelay: ember.delay,
+                    '--drift': ember.drift,
+                  }}
+                />
+              ))}
+            </span>
+            <span className={styles.bootcampLabel}>Bootcamp</span>
           </Link>
 
           {/* Visits button with Effect 1 3-stage bottom-to-top fill -> chimney -> smoke */}
@@ -214,6 +258,10 @@ function NavbarContent() {
             href="/activities?category=industrial-visits"
             className={`${styles.visitsBtn} ${isVisits ? styles.isActive : ''}`}
             aria-current={isVisits ? 'page' : undefined}
+            onMouseEnter={() => setVisitsHover(true)}
+            onMouseLeave={() => setVisitsHover(false)}
+            onFocus={() => setVisitsHover(true)}
+            onBlur={() => setVisitsHover(false)}
           >
             <span className={styles.fillClip} aria-hidden="true">
               <span className={styles.fillLayer} />

@@ -1,7 +1,7 @@
 @use '../../styles/tokens' as *;
 
 .page {
-  background: #070a09;
+  background: var(--bg-section-alt);
   color: #ffffff;
 }
 

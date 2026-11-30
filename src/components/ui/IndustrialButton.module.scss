@@ -1,0 +1,249 @@
+$ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+$ease-press: cubic-bezier(0.3, 0, 0.5, 1);
+
+@keyframes liquidDrift {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+@keyframes bubbleRise {
+  0% { transform: translateY(0) scale(0.6); opacity: 0; }
+  20% { opacity: 0.9; }
+  100% { transform: translateY(-34px) scale(1); opacity: 0; }
+}
+
+.btn {
+  // Liquid palette (muted brand green, not neon).
+  --liq-top: #15925a;
+  --liq-mid: #0e7444;
+  --liq-low: #09532f;
+  --liq-crest: rgba(200, 255, 225, 0.45);
+  --rest-level: 100%; // how much of the tank is hidden at rest (100% = empty)
+
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  min-height: 48px;
+  padding: 0 1.1rem 0 1.4rem;
+  border-radius: 9px;
+  overflow: hidden;
+  font-family: var(--font-label), var(--font-nav), system-ui, sans-serif;
+  font-size: 0.92rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  color: rgba(255, 255, 255, 0.92);
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  // Machined steel body: bevel from light/shadow, no stroke outline.
+  background: linear-gradient(180deg, #1a221e 0%, #121915 55%, #0e1411 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.55),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.025),
+    0 8px 18px -8px rgba(0, 0, 0, 0.75);
+  transform: translateY(0);
+  transition:
+    transform 180ms $ease-press,
+    box-shadow 220ms ease,
+    color 200ms ease;
+
+  &:hover,
+  &:focus-visible {
+    color: #ffffff;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.1),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.55),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.03),
+      0 14px 24px -10px rgba(0, 0, 0, 0.8);
+  }
+
+  &:active {
+    transform: translateY(1px);
+    transition-duration: 70ms;
+    box-shadow:
+      inset 0 2px 6px rgba(0, 0, 0, 0.45),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.03),
+      0 4px 10px -6px rgba(0, 0, 0, 0.7);
+  }
+
+  &:focus-visible {
+    outline: 2px solid #22c574;
+    outline-offset: 4px;
+  }
+}
+
+.primary {
+  --rest-level: 76%; // shows the bottom quarter filled, like a sight glass
+}
+
+.ghost {
+  --rest-level: calc(100% + 10px);
+}
+
+// Large: section-header and hero actions, meant to take up room.
+.lg {
+  min-height: 72px;
+  min-width: 250px;
+  gap: 1.4rem;
+  padding: 0 1.5rem 0 2.6rem;
+  border-radius: 13px;
+  font-size: 1.28rem;
+  font-weight: 600;
+
+  .iconSlot {
+    width: 44px;
+    height: 44px;
+    border-radius: 11px;
+  }
+
+  .surface {
+    height: 11px;
+  }
+}
+
+.ember {
+  --liq-top: #d9782f;
+  --liq-mid: #b25a1d;
+  --liq-low: #7c3a0f;
+  --liq-crest: rgba(255, 225, 190, 0.5);
+}
+
+.label {
+  position: relative;
+  z-index: 3;
+}
+
+// ─── Tank & liquid ───────────────────────────────────────────────────────────
+.tank {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.liquid {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 100%;
+  background: linear-gradient(180deg, var(--liq-top) 0%, var(--liq-mid) 55%, var(--liq-low) 100%);
+  transform: translateY(var(--rest-level));
+  transition: transform 560ms $ease-out;
+}
+
+.btn:hover .liquid,
+.btn:focus-visible .liquid {
+  transform: translateY(0);
+}
+
+// Liquid surface: a wave twice the button width drifting left in a loop.
+.surface {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% - 1px);
+  width: 200%;
+  // The global `svg { max-width: 100% }` reset capped this at the button width, so the
+  // wave slid off and left a flat gap on the right before snapping back. Two full
+  // periods are needed for the -50% loop to be seamless.
+  max-width: none;
+  height: 9px;
+  // Paused (not reset) while the tank is drained: on hover it resumes from where it
+  // stopped, so the wave never jumps, and idle buttons cost nothing per frame.
+  animation: liquidDrift 2s linear infinite;
+  animation-play-state: paused;
+}
+
+// The primary sight glass shows liquid at rest, so its wave keeps drifting.
+.primary .surface,
+.btn:hover .surface,
+.btn:focus-visible .surface,
+.btn:hover .bubble,
+.btn:focus-visible .bubble {
+  animation-play-state: running;
+}
+
+.surfaceFill {
+  fill: var(--liq-top);
+}
+
+.surfaceCrest {
+  fill: none;
+  stroke: var(--liq-crest);
+  stroke-width: 0.8;
+  vector-effect: non-scaling-stroke;
+}
+
+.bubble {
+  position: absolute;
+  bottom: 4px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  opacity: 0;
+  // Hidden below the tank at rest: paused there, resumed (never restarted) on hover.
+  animation: bubbleRise 1.3s ease-out infinite;
+  animation-play-state: paused;
+}
+
+.b1 { left: 18%; }
+.b2 { left: 46%; width: 3px; height: 3px; animation-delay: 0.45s; }
+.b3 { left: 71%; animation-delay: 0.8s; }
+
+// ─── Arrow eject / reload ────────────────────────────────────────────────────
+.iconSlot {
+  position: relative;
+  z-index: 3;
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  overflow: hidden;
+  border-radius: 7px;
+  background: rgba(0, 0, 0, 0.22);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35);
+
+  svg {
+    grid-area: 1 / 1;
+    transition: transform 320ms $ease-out, opacity 220ms ease;
+  }
+}
+
+.iconIn {
+  transform: translateX(-140%);
+  opacity: 0;
+}
+
+.btn:hover .iconOut,
+.btn:focus-visible .iconOut {
+  transform: translateX(140%);
+  opacity: 0;
+}
+
+.btn:hover .iconIn,
+.btn:focus-visible .iconIn {
+  transform: translateX(0);
+  opacity: 1;
+  transition-delay: 90ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .surface,
+  .bubble {
+    animation: none !important;
+  }
+
+  .btn,
+  .liquid,
+  .iconSlot svg {
+    transition-duration: 0.01ms !important;
+  }
+}

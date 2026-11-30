@@ -3,25 +3,34 @@
 @keyframes steamBillow {
   0% {
     opacity: 0;
-    transform: translate(-50%, 0) scale(0.15);
+    transform: translate(-50%, 0) scale(0.2) rotate(0deg);
   }
-  16% {
-    opacity: 0.72;
-    transform: translate(calc(-50% - 3px), -6px) scale(0.55);
+  12% {
+    opacity: 0.85;
+    transform: translate(calc(-50% - 1px), -7px) scale(0.6) rotate(calc(var(--spin, 30deg) * 0.2));
   }
-  58% {
-    opacity: 0.42;
-    transform: translate(
-        calc(-50% + var(--drift-x, -16px) * 0.65),
-        calc(var(--drift-y, -28px) * 0.65)
-      )
-      scale(calc(var(--scale-end, 1.65) * 0.8));
+  45% {
+    opacity: 0.55;
+    transform: translate(calc(-50% + var(--drift-x, -20px) * 0.35), calc(var(--drift-y, -36px) * 0.55))
+      scale(calc(var(--scale-end, 2) * 0.7)) rotate(calc(var(--spin, 30deg) * 0.6));
   }
   100% {
     opacity: 0;
-    transform: translate(calc(-50% + var(--drift-x, -16px)), var(--drift-y, -28px))
-      scale(var(--scale-end, 1.65));
+    transform: translate(calc(-50% + var(--drift-x, -20px)), var(--drift-y, -36px))
+      scale(var(--scale-end, 2)) rotate(var(--spin, 30deg));
   }
+}
+
+@keyframes heatFlicker {
+  0%, 100% { opacity: 0.55; transform: translateX(-50%) scale(1); }
+  40% { opacity: 0.9; transform: translateX(-50%) scale(1.15); }
+  70% { opacity: 0.65; transform: translateX(-50%) scale(0.95); }
+}
+
+@keyframes emberRise {
+  0% { opacity: 0; transform: translate(0, 0) scale(1); }
+  15% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--drift, 0px), -26px) scale(0.3); }
 }
 
 @keyframes drawSinusoid {
@@ -81,13 +90,13 @@
 .brandGroup {
   display: flex;
   align-items: center;
-  gap: 1rem;
+  gap: 1.25rem;
   flex-shrink: 0;
 }
 
 .brandDivider {
   width: 1px;
-  height: 22px;
+  height: 30px;
   background: rgba(255, 255, 255, 0.2);
   flex-shrink: 0;
 }
@@ -104,7 +113,7 @@
 }
 
 .insatLogo {
-  height: 28px;
+  height: 34px;
   width: auto;
   object-fit: contain;
   filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.28));
@@ -115,12 +124,12 @@
   }
 
   @media (min-width: $bp-md) {
-    height: 32px;
+    height: 42px;
   }
 }
 
 .iasLogo {
-  height: 38px;
+  height: 46px;
   width: auto;
   object-fit: contain;
   filter: drop-shadow(0 0 10px rgba(0, 150, 77, 0.58));
@@ -131,7 +140,7 @@
   }
 
   @media (min-width: $bp-md) {
-    height: 44px;
+    height: 58px;
   }
 }
 
@@ -205,6 +214,8 @@
 
 // 1. Clean outlined rectangle for Bootcamp (matching the 8px nav hover rectangle — NO chimney)
 .bootcampPill {
+  position: relative;
+  isolation: isolate;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -225,9 +236,10 @@
     color 0.2s ease;
 
   &:hover {
-    border-color: #00964d;
+    border-color: rgba(255, 150, 60, 0.85);
     color: #ffffff;
-    background: rgba(0, 150, 77, 0.14);
+    background: linear-gradient(180deg, rgba(255, 120, 30, 0.04), rgba(255, 120, 30, 0.16));
+    box-shadow: 0 0 0 1px rgba(255, 150, 60, 0.18), 0 6px 18px -6px rgba(255, 120, 30, 0.55);
   }
 
   &:focus-visible {
@@ -237,10 +249,45 @@
 }
 
 .bootcampActive {
-  border-color: #00964d;
+  border-color: rgba(255, 150, 60, 0.9);
   color: #ffffff;
   font-weight: 600;
-  background: rgba(0, 150, 77, 0.14);
+  background: linear-gradient(180deg, rgba(255, 120, 30, 0.06), rgba(255, 120, 30, 0.2));
+  box-shadow: 0 0 0 1px rgba(255, 150, 60, 0.2), 0 6px 18px -6px rgba(255, 120, 30, 0.6);
+}
+
+.bootcampLabel {
+  position: relative;
+  z-index: 2;
+}
+
+.embers {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.ember {
+  position: absolute;
+  bottom: 2px;
+  border-radius: 50%;
+  background: #ffb347;
+  box-shadow: 0 0 6px 1px rgba(255, 140, 40, 0.9);
+  opacity: 0;
+  animation: emberRise 1.4s ease-out infinite;
+  animation-play-state: paused;
+
+  .bootcampPill:hover &,
+  .bootcampActive & {
+    animation-play-state: running;
+  }
+}
+
+// Embers stay invisible while paused (keyframe 0% has opacity 0).
+.bootcampPill:not(:hover):not(.bootcampActive) .ember {
+  animation: none;
 }
 
 // 2. Visits button — Effect 1 (matching 8px rectangle; 3-stage bottom-to-top fill -> chimney -> smoke on .isActive)
@@ -252,7 +299,7 @@
   margin-left: 0.35rem;
   padding: 6px 15px;
   border-radius: 8px;
-  border: 1px solid rgba(0, 150, 77, 0.45);
+  border: 1px solid rgba(14, 116, 68, 0.6);
   background: rgba(255, 255, 255, 0.03);
   color: rgba(255, 255, 255, 0.85);
   font-family: var(--font-nav), system-ui, -apple-system, sans-serif;
@@ -268,9 +315,7 @@
     box-shadow 0.28s ease;
 
   &:hover {
-    border-color: rgba(0, 150, 77, 0.85);
     color: #ffffff;
-    background: rgba(0, 150, 77, 0.08);
   }
 
   &:focus-visible {
@@ -297,7 +342,7 @@
 .fillLayer {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, #00ab58 0%, #00964d 65%, #007d40 100%);
+  background: linear-gradient(180deg, #15925a 0%, #0e7444 60%, #09532f 100%);
   transform: translateY(102%);
   // Reverse exit order #3: drains down after chimney retracts (delay 150ms)
   transition: transform 240ms cubic-bezier(0.4, 0, 0.2, 1) 150ms;
@@ -307,8 +352,8 @@
 // Stage 2: sculpted industrial chimney perched on top-right
 .smokestack {
   position: absolute;
-  right: 8px;
-  bottom: calc(100% - 3px);
+  right: 9px;
+  bottom: calc(100% - 1px);
   width: 24px;
   height: 22px;
   pointer-events: none;
@@ -350,43 +395,74 @@
   height: 12px;
   border-radius: 50%;
   background: radial-gradient(
-    circle at 40% 40%,
-    rgba(235, 242, 239, 0.92) 0%,
-    rgba(195, 208, 202, 0.62) 48%,
-    rgba(160, 175, 168, 0) 100%
+    circle at 42% 38%,
+    rgba(246, 248, 247, 0.95) 0%,
+    rgba(214, 222, 218, 0.7) 38%,
+    rgba(150, 162, 156, 0.32) 70%,
+    rgba(120, 132, 126, 0) 100%
   );
-  filter: blur(1.4px);
+  box-shadow: 3px 2px 6px rgba(180, 192, 186, 0.25);
+  filter: blur(1.6px);
   opacity: 0;
-  transform: scale(0.15);
+  transform: scale(0.2);
   animation-name: steamBillow;
-  animation-duration: 2.5s;
-  animation-timing-function: linear;
+  animation-duration: 3.2s;
+  animation-timing-function: cubic-bezier(0.25, 0.6, 0.4, 1);
   animation-iteration-count: infinite;
   animation-fill-mode: both;
   will-change: transform, opacity;
 }
 
-// Active (.isActive) forward 3-stage choreography: Fill (0ms) -> Chimney (240ms) -> Smoke (430ms)
+// Warm glow at the chimney mouth while smoking.
+.heatGlow {
+  position: absolute;
+  left: 50%;
+  top: -4px;
+  width: 14px;
+  height: 8px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(255, 170, 80, 0.75), rgba(255, 120, 40, 0) 70%);
+  filter: blur(1.5px);
+  opacity: 0;
+  transform: translateX(-50%);
+  pointer-events: none;
+  z-index: 1;
+  transition: opacity 200ms ease;
+}
+
+// Forward choreography on hover, keyboard focus, or active page:
+// liquid reaches the top (0–300ms) → chimney grows out of it (290ms) → smoke (520ms).
+.visitsBtn:hover,
+.visitsBtn:focus-visible,
 .isActive {
   color: #ffffff;
-  font-weight: 600;
-  border-color: #00964d;
-  box-shadow: 0 4px 16px rgba(0, 150, 77, 0.42);
+  border-color: #0e7444;
+  box-shadow: 0 6px 16px -4px rgba(14, 116, 68, 0.55);
 
   .fillLayer {
     transform: translateY(0%);
-    transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1) 0ms;
+    transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1) 0ms;
   }
 
   .chimneySvg {
     transform: scaleY(1);
-    transition: transform 230ms cubic-bezier(0.34, 1.38, 0.64, 1) 240ms;
+    transition: transform 240ms cubic-bezier(0.34, 1.32, 0.64, 1) 290ms;
   }
 
   .plumeEmitter {
     opacity: 1;
-    transition: opacity 220ms ease 430ms;
+    transition: opacity 240ms ease 520ms;
   }
+
+  .heatGlow {
+    opacity: 1;
+    transition: opacity 240ms ease 520ms;
+    animation: heatFlicker 1.8s ease-in-out 520ms infinite;
+  }
+}
+
+.isActive {
+  font-weight: 600;
 }
 
 // Mobile trigger & dropdown (< 768px)
@@ -534,6 +610,12 @@
 
   .waveStroke {
     animation: none !important;
+  }
+
+  .ember,
+  .heatGlow {
+    animation: none !important;
+    opacity: 0 !important;
   }
 
   .fillLayer,

@@ -2,14 +2,14 @@
 
 .section {
   padding-block: 3.75rem 4.75rem;
-  background: #070a09;
+  background: var(--bg-section);
   color: #ffffff;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .sectionAlt {
   padding-block: 3.75rem 5rem;
-  background: #0b100e;
+  background: var(--bg-section-alt);
   color: #ffffff;
 }
 

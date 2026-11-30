@@ -1,0 +1,112 @@
+// Opening sequence overlay. Hidden unless the pre-hydration script in
+// app/layout.js marked <html data-intro="on"> (first visit of the session,
+// no reduced-motion preference, JS enabled).
+
+.overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  overflow: hidden;
+  cursor: default;
+
+  :global(html[data-intro='on']) & {
+    display: block;
+  }
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  background: #0a0d0c;
+}
+
+.logo {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(74vw, 540px);
+  aspect-ratio: 640 / 506;
+  translate: -50% -52%;
+  transform-origin: 0 0;
+  will-change: transform;
+
+  // the letters wait for their cue
+  &:not([data-revealed]) .piece:not(.wave) {
+    visibility: hidden;
+  }
+}
+
+.logoInner {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 45%;
+}
+
+.brush {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.piece {
+  position: absolute;
+  background-repeat: no-repeat;
+  will-change: transform, opacity;
+}
+
+// shown by the script once the stroke has become the wave
+.wave {
+  visibility: hidden;
+}
+
+.line {
+  position: absolute;
+  overflow: hidden;
+}
+
+.stroke {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.wire {
+  stroke: #fff;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0;
+  filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.35));
+}
+
+.head {
+  opacity: 0;
+  mix-blend-mode: screen;
+}
+
+.hint {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(1.5rem, 5vh, 2.75rem);
+  translate: -50% 0;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.68rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.32);
+  white-space: nowrap;
+  opacity: 0;
+  animation: hintIn 600ms ease 1.4s forwards;
+}
+
+@keyframes hintIn {
+  to {
+    opacity: 1;
+  }
+}
+
+// Global rules for the intro (navbar hand-over) live in app/globals.scss.
