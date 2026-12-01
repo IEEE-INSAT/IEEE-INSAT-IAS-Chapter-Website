@@ -9,7 +9,7 @@ export const CHAPTER_INFO = {
   subtitle:
     'Bridging engineering students and the industrial world through hands-on workshops, industrial visits, technical competitions, and global IEEE expertise.',
   email: 'ieeeinsatsb.ias@gmail.com',
-  phone: '+216 23 541 694',
+  phone: '+216 99 993 611',
   address: 'INSAT, Centre Urbain Nord, BP 676, 1080 Tunis Cedex, Tunisia',
   sbWebsite: 'https://insat.ieee.tn/',
   socials: {
@@ -284,6 +284,7 @@ export const PREVIOUS_BOARD_2025_2026 = [
 export const BOOTCAMP_EDITIONS = [
   {
     edition: '5.0',
+    vtools: 'https://events.vtools.ieee.org/m/551339',
     year: '2026',
     date: 'February 14–15, 2026',
     theme: 'The Rise of the Phoenix',
@@ -340,6 +341,7 @@ export const BOOTCAMP_EDITIONS = [
   },
   {
     edition: '4.0',
+    vtools: 'https://events.vtools.ieee.org/m/482816',
     year: '2025',
     date: 'February 22, 2025',
     theme: 'Pillars of the Future',
@@ -376,6 +378,7 @@ export const BOOTCAMP_EDITIONS = [
   },
   {
     edition: '3.0',
+    vtools: 'https://events.vtools.ieee.org/m/361332',
     year: '2023',
     date: 'April 13, 2023',
     theme: 'Industrial Bootcamp 3.0',
@@ -471,7 +474,8 @@ export const SPONSORS = [
   { id: 'magic-hotels', name: 'Magic Hotels', file: 'magic-hotels' },
   { id: 'mira', name: 'Mira', file: 'mira' },
   { id: 'hlc-tech', name: 'HLC Tech', file: 'hlc-tech' },
-  { id: 'technical-partner', name: 'Technical Partner', file: 'partenaire-technique' },
+  // logo only, no name under it
+  { id: 'technical-partner', name: 'Technical Partner', file: 'partenaire-technique', hideName: true },
   { id: 'moulin-dor', name: "Moulin d'Or", file: 'moulin-dor' },
   { id: 'max-chips', name: 'Maxxx Chips', file: 'max-chips' },
   { id: 'takis', name: 'Takis', file: 'takis' },

@@ -2,9 +2,9 @@
 
 import { useMemo, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
-import { Calendar, MapPin } from 'lucide-react';
+import { Calendar, ExternalLink, MapPin } from 'lucide-react';
 import Lightbox from '@/components/Lightbox';
-import { resolveImageUrl } from '@/lib/media';
+import { resolveImageUrl, vtoolsUrl } from '@/lib/media';
 import styles from './VisitPasses.module.scss';
 
 const EASE = [0.22, 1, 0.36, 1];
@@ -27,8 +27,10 @@ const media = (path, alt) => ({ source: path.startsWith('/') ? 'local' : 'cloudi
 
 /**
  * Industrial visits as factory visitor passes hanging from their clips: green
- * "VISITOR" band, a photo of the visit, the plant, date and site, and the IAS
- * sinusoid as the pass signature. Clicking a pass opens the visit's photos.
+ * "VISITOR" band, a photo of the visit, the plant, date, site and IEEE vTools link,
+ * and the IAS sinusoid as the pass signature. Clicking the photo opens the visit's
+ * photos. Two passes per row on every screen: sizes follow the pass width
+ * (container query units), so a phone shows the same board, scaled down.
  */
 export default function VisitPasses({ events = [] }) {
   const reduce = useReducedMotion();
@@ -48,9 +50,11 @@ export default function VisitPasses({ events = [] }) {
         <ol className={styles.grid}>
           {visits.map((visit, i) => {
             const name = company(visit.title);
+            const link = vtoolsUrl(visit);
             const photos = visit.photos.map((p, k) => ({
               media: media(p, `${name} — photo ${k + 1}`),
               caption: name,
+              link,
             }));
             return (
               <motion.li
@@ -63,38 +67,43 @@ export default function VisitPasses({ events = [] }) {
                 transition={{ duration: 0.6, ease: EASE, delay: (i % 2) * 0.08 }}
               >
                 <span className={styles.clip} aria-hidden="true" />
-                <button
-                  type="button"
-                  className={styles.pass}
-                  onClick={() => setLightbox({ photos, index: 0 })}
-                  aria-label={`${name}: open ${photos.length} photo${photos.length > 1 ? 's' : ''}`}
-                >
+                <article className={styles.pass}>
                   <span className={styles.slotHole} aria-hidden="true" />
                   <span className={styles.band}>
                     <strong>VISITOR</strong>
                     <span>IEEE IAS INSAT</span>
                   </span>
-                  <span className={styles.photo}>
+                  <button
+                    type="button"
+                    className={styles.photo}
+                    onClick={() => setLightbox({ photos, index: 0 })}
+                    aria-label={`${name}: open ${photos.length} photo${photos.length > 1 ? 's' : ''}`}
+                  >
                     <img src={resolveImageUrl(media(visit.photos[0], name), 1200)} alt="" loading="lazy" decoding="async" />
                     <span className={styles.passNo}>N° {String(visits.length - i).padStart(2, '0')}</span>
-                  </span>
+                  </button>
                   <span className={styles.body}>
                     <span className={styles.company}>{name}</span>
                     <span className={styles.row}>
-                      <Calendar size={17} aria-hidden="true" />
+                      <Calendar aria-hidden="true" />
                       {formatDate(visit.date)}
                     </span>
                     {visit.location && (
                       <span className={styles.row}>
-                        <MapPin size={17} aria-hidden="true" />
+                        <MapPin aria-hidden="true" />
                         {visit.location}
                       </span>
+                    )}
+                    {link && (
+                      <a className={styles.vtools} href={link} target="_blank" rel="noopener noreferrer">
+                        IEEE vTools <ExternalLink aria-hidden="true" />
+                      </a>
                     )}
                   </span>
                   <svg className={styles.signature} viewBox="0 0 220 24" preserveAspectRatio="none" aria-hidden="true">
                     <path d={SIGNATURE} />
                   </svg>
-                </button>
+                </article>
               </motion.li>
             );
           })}

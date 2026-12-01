@@ -96,6 +96,7 @@ export const getPublicFeaturedEvents = cache(
         category: e.category,
         location: e.location || 'INSAT, Tunis',
         description: e.description,
+        sourceUrl: e.sourceUrl || '',
         media: {
           source: path.startsWith('http') || !path.startsWith('/') ? 'cloudinary' : 'local',
           path,

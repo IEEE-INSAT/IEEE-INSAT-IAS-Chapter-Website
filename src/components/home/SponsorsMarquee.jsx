@@ -19,7 +19,7 @@ function ShineLogo({ item, index }) {
         />
         <img src={SRC(item.file, false)} alt="" className={styles.color} loading="lazy" aria-hidden="true" />
       </span>
-      <figcaption className={styles.name}>{item.name}</figcaption>
+      {!item.hideName && <figcaption className={styles.name}>{item.name}</figcaption>}
     </figure>
   );
 }

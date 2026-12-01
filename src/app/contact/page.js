@@ -48,7 +48,7 @@ export default function ContactPage() {
                     Phone
                   </dt>
                   <dd>
-                    <a href="tel:+21623541694">{CHAPTER_INFO.phone}</a>
+                    <a href="tel:+21699993611">{CHAPTER_INFO.phone}</a>
                   </dd>
                 </div>
 

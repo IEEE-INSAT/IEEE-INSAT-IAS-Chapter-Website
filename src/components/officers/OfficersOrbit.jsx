@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Linkedin, Mail } from 'lucide-react';
 import { CHAPTER_INFO, OFFICER_BIOS, OFFICER_LINKS } from '@/lib/siteData';
@@ -55,6 +55,16 @@ function OfficerLinks({ officer }) {
  */
 export default function OfficersOrbit({ officers = [], fadeColor = '#163b27' }) {
   const [active, setActive] = useState(0);
+  // Phones: a 7-card ring seen from above is shrunk to fit the width (tiny
+  // portraits), so they get a flat cylinder that keeps the portraits large.
+  const [compact, setCompact] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 767px)');
+    const update = () => setCompact(mq.matches);
+    update();
+    mq.addEventListener('change', update);
+    return () => mq.removeEventListener('change', update);
+  }, []);
 
   const items = useMemo(
     () =>
@@ -79,16 +89,16 @@ export default function OfficersOrbit({ officers = [], fadeColor = '#163b27' }) 
       <div className={styles.stage}>
         <CircularCarousel
           items={items}
-          preset="orbit"
+          preset={compact ? 'cylinder' : 'orbit'}
           intro="rise"
           cardWidth={250}
           aspectRatio={0.8}
           autoplay="step"
           interval={4.5}
-          gap={70}
-          frontPop={0.32}
+          gap={compact ? 16 : 70}
+          frontPop={compact ? 0.16 : 0.32}
           curve={0}
-          tilt={-12}
+          tilt={compact ? -14 : -17}
           perspective={1500}
           pauseOnHover
           stretch={0.36}

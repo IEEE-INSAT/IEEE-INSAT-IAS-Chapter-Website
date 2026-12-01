@@ -13,6 +13,13 @@ export function localSized(path, size = 1600) {
   return `/images/_thumbs/${tier}/${path.slice('/images/'.length).replace(/\.(webp|jpe?g|png)$/i, '.webp')}`;
 }
 
+// IEEE vTools page of an event (events.vtools.ieee.org), or '' when it has none.
+// Some records hold several links ("url1; url2"): the first vTools one is used.
+export function vtoolsUrl(event) {
+  const links = String(event?.sourceUrl || '').split(/[;,\s]+/);
+  return links.find((url) => /^https:\/\/events\.vtools\.ieee\.org\/m\/\d+/.test(url)) || '';
+}
+
 export function resolveImageUrl(media, size = 400) {
   if (!media || !media.path) return null;
 

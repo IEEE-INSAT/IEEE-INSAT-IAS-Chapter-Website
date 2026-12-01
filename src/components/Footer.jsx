@@ -146,7 +146,7 @@ export default function Footer() {
             <div className={styles.contactRow}>
               <dt>Phone</dt>
               <dd>
-                <a href="tel:+21623541694" className={styles.contactValue}>
+                <a href="tel:+21699993611" className={styles.contactValue}>
                   {CHAPTER_INFO.phone}
                 </a>
               </dd>

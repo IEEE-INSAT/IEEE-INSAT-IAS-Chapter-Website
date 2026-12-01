@@ -151,6 +151,40 @@
   }
 }
 
+// Phones: a smaller scope so the gears behind stay visible.
+@media (max-width: 640px) {
+  .scope {
+    right: 1%;
+    bottom: 2%;
+    width: 46%;
+    min-width: 0;
+    padding: 7px 7px 6px;
+    border-radius: 9px;
+  }
+
+  .head,
+  .legend,
+  .meas {
+    font-size: 8px;
+  }
+
+  .head {
+    margin-bottom: 4px;
+  }
+
+  .legend {
+    margin-bottom: 4px;
+  }
+
+  .meas {
+    margin-top: 4px;
+
+    .timebase {
+      display: none;
+    }
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .led {
     animation: none;

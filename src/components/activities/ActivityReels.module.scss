@@ -198,6 +198,11 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
   flex: 0 0 auto;
   display: flex;
   padding-right: 40px; // space between photos
+
+  // computers: more air between photos
+  @media (min-width: $bp-lg) {
+    padding-right: 88px;
+  }
 }
 
 .shot {

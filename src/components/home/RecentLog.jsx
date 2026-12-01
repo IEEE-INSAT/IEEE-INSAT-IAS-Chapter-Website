@@ -2,9 +2,9 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { motion } from 'motion/react';
-import { MapPin } from 'lucide-react';
+import { ExternalLink, MapPin } from 'lucide-react';
 import Link from 'next/link';
-import { resolveImageUrl } from '@/lib/media';
+import { resolveImageUrl, vtoolsUrl } from '@/lib/media';
 import Screws from '@/components/ui/Screws';
 import styles from './RecentLog.module.scss';
 
@@ -77,6 +77,12 @@ export default function RecentLog({ events = [] }) {
                   aria-current={isActive ? 'true' : undefined}
                 >
                   <Screws size={7} inset={8} tilt={6} />
+                  {/* phones: the photo rides in the card itself (the print stack is desktop only) */}
+                  {resolveImageUrl(event.media, 600) && (
+                    <span className={styles.entryPhoto} aria-hidden="true">
+                      <img src={resolveImageUrl(event.media, 600)} alt="" loading="lazy" decoding="async" />
+                    </span>
+                  )}
                   <span className={styles.date}>
                     <strong>{date.day}</strong>
                     <span>
@@ -140,9 +146,16 @@ export default function RecentLog({ events = [] }) {
           <span className={styles.captionCat}>{CATEGORY_LABEL[current.category] || current.category}</span>
           <h3 className={styles.captionTitle}>{current.title}</h3>
           <p className={styles.captionText}>{current.description}</p>
-          <span className={styles.captionPlace}>
-            <MapPin size={14} aria-hidden="true" />
-            {current.location}
+          <span className={styles.captionFoot}>
+            <span className={styles.captionPlace}>
+              <MapPin size={14} aria-hidden="true" />
+              {current.location}
+            </span>
+            {vtoolsUrl(current) && (
+              <a className={styles.vtools} href={vtoolsUrl(current)} target="_blank" rel="noopener noreferrer">
+                IEEE vTools <ExternalLink size={13} aria-hidden="true" />
+              </a>
+            )}
           </span>
         </motion.div>
       </div>

@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { motion, useReducedMotion } from 'motion/react';
 import Lightbox from '@/components/Lightbox';
 import Screws from '@/components/ui/Screws';
-import { resolveImageUrl } from '@/lib/media';
+import { resolveImageUrl, vtoolsUrl } from '@/lib/media';
 import styles from './ActivityReels.module.scss';
 
 const EASE = [0.22, 1, 0.36, 1];
@@ -43,17 +43,18 @@ const BANDS = [
 function photosFor(category, gallery, events) {
   const seen = new Set();
   const out = [];
-  const push = (path, alt, source) => {
+  const push = (path, alt, source, link = '') => {
     if (!path || seen.has(path)) return;
     seen.add(path);
-    out.push({ media: { source: source || (path.startsWith('/') ? 'local' : 'cloudinary'), path, alt }, alt });
+    out.push({ media: { source: source || (path.startsWith('/') ? 'local' : 'cloudinary'), path, alt }, alt, link });
   };
+  // event photos first: they know their activity (and its IEEE vTools page)
+  events
+    .filter((e) => e.category === category)
+    .forEach((e) => (e.photos || []).forEach((path) => push(path, `${e.title} — IEEE IAS INSAT`, undefined, vtoolsUrl(e))));
   gallery
     .filter((g) => g.category === category)
     .forEach((g) => push(g.media?.path, g.media?.alt || g.caption, g.media?.source));
-  events
-    .filter((e) => e.category === category)
-    .forEach((e) => (e.photos || []).forEach((path) => push(path, `${e.title} — IEEE IAS INSAT`)));
   return out.slice(0, MAX_PHOTOS);
 }
 
@@ -100,7 +101,7 @@ export default function ActivityReels({ events = [], gallery = [] }) {
     <div className={styles.reels}>
       {bands.map((band, i) => {
         const flip = i % 2 === 1; // plate on the right, strip running the other way
-        const lightboxPhotos = band.photos.map((p) => ({ media: p.media, caption: p.alt || band.label }));
+        const lightboxPhotos = band.photos.map((p) => ({ media: p.media, caption: p.alt || band.label, link: p.link }));
         return (
           <section key={band.id} id={`reel-${band.id}`} className={styles.band} aria-labelledby={`band-${band.id}`}>
             <div className="container">

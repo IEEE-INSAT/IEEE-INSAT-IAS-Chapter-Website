@@ -115,3 +115,22 @@
   font-size: 0.78rem;
   color: rgba(255, 255, 255, 0.52);
 }
+
+// link to the event page on IEEE vTools
+.vtools {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-shrink: 0;
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: #0b1712;
+  background: #22c574;
+  transition: background-color 0.2s ease;
+
+  &:hover {
+    background: #4fe09a;
+  }
+}

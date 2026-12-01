@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
-import { ChevronLeft, ChevronRight, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, ExternalLink, X } from 'lucide-react';
 import { resolveImageUrl } from '@/lib/media';
 import styles from './Lightbox.module.scss';
 
@@ -92,10 +92,15 @@ export default function Lightbox({ photos, activeIndex, onClose, onNavigate }) {
           )}
         </div>
 
-        {(current.caption || current.date) && (
+        {(current.caption || current.date || current.link) && (
           <div className={styles.captionBar}>
             <p className={styles.caption}>{current.caption}</p>
             {current.date && <span className={styles.date}>{current.date}</span>}
+            {current.link && (
+              <a className={styles.vtools} href={current.link} target="_blank" rel="noopener noreferrer">
+                IEEE vTools <ExternalLink size={13} aria-hidden="true" />
+              </a>
+            )}
           </div>
         )}
       </div>

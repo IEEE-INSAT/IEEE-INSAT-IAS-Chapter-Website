@@ -87,6 +87,11 @@ export default function BootcampShowcase({ editions }) {
                 <IndustrialButton href="/contact" tone="ember">
                   Sponsor or Partner
                 </IndustrialButton>
+                {current.vtools && (
+                  <IndustrialButton href={current.vtools} variant="ghost" external>
+                    IEEE vTools
+                  </IndustrialButton>
+                )}
               </div>
             </div>
 
