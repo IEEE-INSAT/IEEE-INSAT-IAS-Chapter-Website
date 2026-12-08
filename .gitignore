@@ -6,10 +6,11 @@
 # Generated image copies (scripts/make-thumbs.mjs, run before every build)
 /public/images/_thumbs/
 
-# Next.js
+# Next.js & TypeScript
 /.next/
 /out/
 /build
+*.tsbuildinfo
 
 # Environment secrets (only the empty template is versioned)
 .env*
