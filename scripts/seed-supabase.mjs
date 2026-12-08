@@ -4,11 +4,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { createClient } from '@supabase/supabase-js';
-import { ALL_EVENTS, GALLERY_PHOTOS } from '../src/lib/catalogData.js';
+import { ALL_EVENTS, GALLERY_PHOTOS } from '../src/lib/catalogData.ts';
 import {
   EXECUTIVE_BOARD_2026_2027,
   PREVIOUS_BOARD_2025_2026,
-} from '../src/lib/siteData.js';
+} from '../src/lib/siteData.ts';
 
 function loadEnvLocal() {
   const envPath = path.resolve(process.cwd(), '.env.local');
