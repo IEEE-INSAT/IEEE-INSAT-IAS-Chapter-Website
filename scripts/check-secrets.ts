@@ -3,9 +3,9 @@
 //   git commit --no-verify
 import { execSync } from 'node:child_process';
 
-const FORBIDDEN_FILES = [/(^|\/)\.env($|\.(?!example$)[^/]*$)/, /\.(pem|key|p12|pfx)$/i];
+const FORBIDDEN_FILES: readonly RegExp[] = [/(^|\/)\.env($|\.(?!example$)[^/]*$)/, /\.(pem|key|p12|pfx)$/i];
 
-const PATTERNS = [
+const PATTERNS: readonly (readonly [string, RegExp])[] = [
   ['Supabase secret key', /sb_secret_[A-Za-z0-9_-]{10,}/],
   ['JWT (Supabase service_role / anon legacy key)', /eyJ[A-Za-z0-9_-]{15,}\.eyJ[A-Za-z0-9_-]{15,}\.[A-Za-z0-9_-]{10,}/],
   ['Private key block', /-----BEGIN [A-Z ]*PRIVATE KEY-----/],
@@ -16,10 +16,10 @@ const PATTERNS = [
   ['Hard-coded secret assignment', /\b(SERVICE_ROLE_KEY|API_SECRET|CRON_SECRET|PASSWORD|PASSWD)\s*[=:]\s*['"]?[A-Za-z0-9+/_-]{12,}/i],
 ];
 
-const git = (cmd) => execSync(`git ${cmd}`, { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+const git = (cmd: string): string => execSync(`git ${cmd}`, { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
 
-const files = git('diff --cached --name-only --diff-filter=ACMR').split('\n').filter(Boolean);
-const problems = [];
+const files: string[] = git('diff --cached --name-only --diff-filter=ACMR').split('\n').filter(Boolean);
+const problems: string[] = [];
 
 for (const file of files) {
   if (FORBIDDEN_FILES.some((re) => re.test(file))) {
@@ -32,7 +32,7 @@ let current = '';
 for (const line of git('diff --cached -U0 --no-color --diff-filter=ACMR').split('\n')) {
   if (line.startsWith('+++ ')) { current = line.replace(/^\+\+\+ b\//, ''); continue; }
   if (!line.startsWith('+') || line.startsWith('+++')) continue;
-  if (current === 'scripts/check-secrets.mjs') continue;
+  if (current === 'scripts/check-secrets.ts') continue;
   for (const [label, re] of PATTERNS) {
     if (re.test(line)) problems.push(`${current}: ${label}`);
   }

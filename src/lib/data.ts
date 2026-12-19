@@ -78,9 +78,67 @@ function getInitials(name = ''): string {
     .join('');
 }
 
-const loadPublicEvents = cache(async (): Promise<ChapterEvent[]> => {
-  const supabase = createPublicClient();
-  if (!supabase) return ALL_EVENTS;
+const DEV_CACHE_TTL_MS = 5 * 60_000;
+const QUERY_TIMEOUT_MS = process.env.NODE_ENV === 'development' ? 1200 : 8000;
+
+interface DevCacheEntry<T> {
+  expiresAt: number;
+  promise: Promise<T>;
+  refreshing?: boolean;
+}
+
+const devCacheGlobal = globalThis as typeof globalThis & {
+  __iasDevDataCache?: Map<string, DevCacheEntry<unknown>>;
+};
+
+function withTimeout<T>(promise: Promise<T>, ms: number, fallback: T): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<T>((resolve) => {
+    timer = setTimeout(() => resolve(fallback), ms);
+  });
+  return Promise.race([
+    promise.finally(() => {
+      if (timer !== undefined) clearTimeout(timer);
+    }),
+    timeout,
+  ]);
+}
+
+function withDevCache<T>(key: string, loader: () => Promise<T>): Promise<T> {
+  if (process.env.NODE_ENV !== 'development') {
+    return loader();
+  }
+  const store = (devCacheGlobal.__iasDevDataCache ??= new Map());
+  const now = Date.now();
+  const hit = store.get(key) as DevCacheEntry<T> | undefined;
+  if (hit) {
+    if (hit.expiresAt <= now && !hit.refreshing) {
+      // Stale-while-revalidate: serve immediately and refresh in background
+      hit.refreshing = true;
+      loader()
+        .then((fresh) => {
+          store.set(key, {
+            expiresAt: Date.now() + DEV_CACHE_TTL_MS,
+            promise: Promise.resolve(fresh),
+          });
+        })
+        .catch(() => {
+          hit.refreshing = false;
+        });
+    }
+    return hit.promise;
+  }
+  const promise = loader();
+  store.set(key, { expiresAt: now + DEV_CACHE_TTL_MS, promise });
+  return promise;
+}
+
+const loadPublicEvents = cache((): Promise<ChapterEvent[]> =>
+  withDevCache('public-events', () =>
+    withTimeout(
+      (async () => {
+        const supabase = createPublicClient();
+        if (!supabase) return ALL_EVENTS;
 
   try {
     const [{ data: events, error: evErr }, { data: photos, error: phErr }] =
@@ -127,7 +185,12 @@ const loadPublicEvents = cache(async (): Promise<ChapterEvent[]> => {
   } catch {
     return ALL_EVENTS;
   }
-});
+      })(),
+      QUERY_TIMEOUT_MS,
+      ALL_EVENTS
+    )
+  )
+);
 
 // Photos removed from the site on request (posters, duplicates…). They are dropped
 // whatever the source: Supabase at build time or the bundled catalogue fallback.
@@ -168,14 +231,19 @@ export const getPublicFeaturedEvents = cache(async (): Promise<FeaturedEvent[]> 
   });
 });
 
-export const getPublicOfficers = cache(async (): Promise<OfficersData> => {
-  const supabase = createPublicClient();
-  if (!supabase) {
-    return {
-      current: EXECUTIVE_BOARD_2026_2027,
-      previous: PREVIOUS_BOARD_2025_2026,
-    };
-  }
+const FALLBACK_OFFICERS: OfficersData = {
+  current: EXECUTIVE_BOARD_2026_2027,
+  previous: PREVIOUS_BOARD_2025_2026,
+};
+
+export const getPublicOfficers = cache((): Promise<OfficersData> =>
+  withDevCache('public-officers', () =>
+    withTimeout(
+      (async () => {
+        const supabase = createPublicClient();
+        if (!supabase) {
+          return FALLBACK_OFFICERS;
+        }
 
   try {
     const [{ data: officers, error: offErr }, { data: photos }] = await Promise.all([
@@ -231,16 +299,21 @@ export const getPublicOfficers = cache(async (): Promise<OfficersData> => {
       previous: previous.length > 0 ? previous : PREVIOUS_BOARD_2025_2026,
     };
   } catch {
-    return {
-      current: EXECUTIVE_BOARD_2026_2027,
-      previous: PREVIOUS_BOARD_2025_2026,
-    };
+    return FALLBACK_OFFICERS;
   }
-});
+      })(),
+      QUERY_TIMEOUT_MS,
+      FALLBACK_OFFICERS
+    )
+  )
+);
 
-const loadPublicGalleryPhotos = cache(async (): Promise<GalleryPhoto[]> => {
-  const supabase = createPublicClient();
-  if (!supabase) return GALLERY_PHOTOS;
+const loadPublicGalleryPhotos = cache((): Promise<GalleryPhoto[]> =>
+  withDevCache('public-gallery', () =>
+    withTimeout(
+      (async () => {
+        const supabase = createPublicClient();
+        if (!supabase) return GALLERY_PHOTOS;
 
   try {
     const { data: photos, error } = await supabase
@@ -271,7 +344,12 @@ const loadPublicGalleryPhotos = cache(async (): Promise<GalleryPhoto[]> => {
   } catch {
     return GALLERY_PHOTOS;
   }
-});
+      })(),
+      QUERY_TIMEOUT_MS,
+      GALLERY_PHOTOS
+    )
+  )
+);
 
 export const getPublicGalleryPhotos = cache(async (): Promise<GalleryPhoto[]> =>
   (await loadPublicGalleryPhotos()).filter((photo) => !isHidden(photo.media?.path || ''))

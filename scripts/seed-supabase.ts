@@ -1,5 +1,5 @@
 // One-time idempotent seed script for Supabase (runs ONLY when explicitly invoked by the user).
-// Usage: node scripts/seed-supabase.mjs
+// Usage: node scripts/seed-supabase.ts
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -10,7 +10,25 @@ import {
   PREVIOUS_BOARD_2025_2026,
 } from '../src/lib/siteData.ts';
 
-function loadEnvLocal() {
+interface OfficerIdRow {
+  id: string;
+  name: string;
+  is_current: boolean;
+}
+
+interface PhotoInsertRow {
+  source: string;
+  path: string;
+  alt_text: string;
+  caption: string;
+  section: string;
+  category: string;
+  officer_id?: string | null;
+  event_id?: string | null;
+  taken_date?: string | null;
+}
+
+function loadEnvLocal(): void {
   const envPath = path.resolve(process.cwd(), '.env.local');
   if (!fs.existsSync(envPath)) return;
   const lines = fs.readFileSync(envPath, 'utf8').split(/\r?\n/);
@@ -41,7 +59,7 @@ const supabase = createClient(supabaseUrl, serviceKey, {
   auth: { autoRefreshToken: false, persistSession: false },
 });
 
-function sectionFromMediaPath(mediaPath = '', fallbackCategory = 'events') {
+function sectionFromMediaPath(mediaPath = '', fallbackCategory = 'events'): string {
   if (mediaPath.includes('/about-us/')) return 'about';
   if (mediaPath.includes('/bootcamp/')) return 'bootcamp';
   if (mediaPath.includes('/industrial-visits/')) return 'visits';
@@ -51,7 +69,7 @@ function sectionFromMediaPath(mediaPath = '', fallbackCategory = 'events') {
   return 'activities';
 }
 
-async function seed() {
+async function seed(): Promise<void> {
   console.log('Checking existing Supabase rows...');
 
   // 1. Seed Events (upsert by slug)
@@ -72,7 +90,9 @@ async function seed() {
     .select('id, slug');
 
   if (evErr) throw evErr;
-  const slugToId = new Map((insertedEvents || []).map((r) => [r.slug, r.id]));
+  const slugToId = new Map<string, string>(
+    ((insertedEvents || []) as { id: string; slug: string }[]).map((r) => [r.slug, r.id])
+  );
   console.log(`Upserted ${insertedEvents?.length || 0} events.`);
 
   // 2. Seed Officers (skip if already populated)
@@ -80,7 +100,7 @@ async function seed() {
     .from('officers')
     .select('*', { count: 'exact', head: true });
 
-  let currentOfficerIds = [];
+  let currentOfficerIds: OfficerIdRow[] = [];
   if (!officerCount) {
     const currentRows = EXECUTIVE_BOARD_2026_2027.map((o, idx) => ({
       name: o.name,
@@ -106,14 +126,15 @@ async function seed() {
       .select('id, name, is_current');
 
     if (offErr) throw offErr;
-    currentOfficerIds = (insertedOfficers || []).filter((o) => o.is_current);
-    console.log(`Inserted ${insertedOfficers?.length || 0} officers.`);
+    const inserted = (insertedOfficers || []) as OfficerIdRow[];
+    currentOfficerIds = inserted.filter((o) => o.is_current);
+    console.log(`Inserted ${inserted.length} officers.`);
   } else {
     const { data: existingOfficers } = await supabase
       .from('officers')
       .select('id, name, is_current')
       .eq('is_current', true);
-    currentOfficerIds = existingOfficers || [];
+    currentOfficerIds = (existingOfficers || []) as OfficerIdRow[];
     console.log(`Officers table already has ${officerCount} rows — skipping insert.`);
   }
 
@@ -123,10 +144,10 @@ async function seed() {
     .select('*', { count: 'exact', head: true });
 
   if (!photoCount) {
-    const photoRows = [];
+    const photoRows: PhotoInsertRow[] = [];
 
     // Logos & brand assets (IAS, INSAT SB, Bootcamp logos & brand visuals)
-    const brandAndLogoAssets = [
+    const brandAndLogoAssets: { path: string; caption: string; section: string }[] = [
       {
         path: '/images/logos/insat-sb-v2.webp',
         caption: 'IEEE INSAT Student Branch Logo (White)',
@@ -217,7 +238,7 @@ async function seed() {
     }
 
     // Event-linked photos (preserving exact tab section)
-    const linkedPaths = new Set();
+    const linkedPaths = new Set<string>();
     for (const ev of ALL_EVENTS) {
       const eventId = slugToId.get(ev.id) || null;
       for (const p of ev.photos || []) {
@@ -238,14 +259,16 @@ async function seed() {
 
     // Remaining curated tab photos not linked to a specific event
     for (const g of GALLERY_PHOTOS) {
-      if (linkedPaths.has(g.media.path)) continue;
-      linkedPaths.add(g.media.path);
+      const gPath = g.media.path;
+      if (!gPath) continue;
+      if (linkedPaths.has(gPath)) continue;
+      linkedPaths.add(gPath);
       photoRows.push({
         source: g.media.source || 'local',
-        path: g.media.path,
+        path: gPath,
         alt_text: g.media.alt || g.caption,
         caption: g.caption,
-        section: g.section || sectionFromMediaPath(g.media.path, g.category),
+        section: g.section || sectionFromMediaPath(gPath, g.category),
         category: g.category || 'events',
         taken_date: g.date || null,
       });
@@ -261,7 +284,7 @@ async function seed() {
   console.log('Seed complete!');
 }
 
-seed().catch((err) => {
-  console.error('Seed failed:', err.message || err);
+seed().catch((err: unknown) => {
+  console.error('Seed failed:', err instanceof Error ? err.message : err);
   process.exit(1);
 });

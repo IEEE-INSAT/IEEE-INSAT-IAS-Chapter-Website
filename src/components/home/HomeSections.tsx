@@ -128,9 +128,7 @@ export default function HomeSections({
               </IndustrialButton>
             }
           />
-          <motion.div {...REVEAL}>
-            <RecentLog events={featuredEvents} />
-          </motion.div>
+          <RecentLog events={featuredEvents} />
         </div>
       </section>
 

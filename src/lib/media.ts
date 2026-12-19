@@ -5,7 +5,7 @@ import type { MediaAsset } from '@/types/site';
 
 const ALLOWED_SIZES: readonly number[] = [400, 1600];
 
-// Local photos: reduced copies made at build time by scripts/make-thumbs.mjs.
+// Local photos: reduced copies made at build time by scripts/make-thumbs.ts.
 // Up to 600px → "sm" (560px wide), up to 1200px → "md" (1100px), above → original.
 const THUMB_FOLDERS = /^\/images\/(media|officers)\//;
 

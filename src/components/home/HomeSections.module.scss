@@ -39,9 +39,10 @@ $ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 // Sections that host the ripple grid: content sits above it.
+// `overflow: clip` (not `hidden`) preserves `position: sticky` inside the section.
 .rippleSection {
   isolation: isolate;
-  overflow: hidden;
+  overflow: clip;
 
   > :global(.container) {
     position: relative;

@@ -2,14 +2,17 @@
   "name": "ieee-insat-ias-website",
   "version": "2.0.0",
   "private": true,
+  "type": "module",
   "scripts": {
+    "predev": "npm run build:sw",
     "dev": "next dev",
-    "prebuild": "node scripts/make-thumbs.mjs",
+    "build:sw": "tsc -p tsconfig.sw.json",
+    "prebuild": "npm run build:sw && node scripts/make-thumbs.ts",
     "build": "next build",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.sw.json --noEmit",
     "lint": "next lint",
-    "prepare": "node scripts/setup-git-hooks.mjs",
-    "check:secrets": "node scripts/check-secrets.mjs"
+    "prepare": "node scripts/setup-git-hooks.ts",
+    "check:secrets": "node scripts/check-secrets.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.119.2",

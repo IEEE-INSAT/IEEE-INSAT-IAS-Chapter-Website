@@ -2,8 +2,9 @@
 // `next build` writes plain HTML/CSS/JS to ./out — no Node.js runs on the server.
 // HTTP security headers + clean URLs live in public/.htaccess (copied into ./out).
 
-/** @type {import('next').NextConfig} */
-const nextConfig = {
+import type { NextConfig } from 'next';
+
+const nextConfig: NextConfig = {
   output: 'export',
   trailingSlash: false,
   poweredByHeader: false,

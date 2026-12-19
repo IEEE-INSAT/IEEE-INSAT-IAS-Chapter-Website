@@ -1,8 +1,8 @@
 @use '../../styles/tokens' as *;
 
 $ease: cubic-bezier(0.22, 1, 0.36, 1);
-$row: 66px; // half the height of an entry: consecutive entries interleave
-$gutter: 60px; // width of the spine column
+$row: 118px; // roomy vertical step on PC so each scroll segment spotlights one event
+$gutter: 64px; // width of the spine column
 
 .log {
   display: grid;
@@ -11,7 +11,7 @@ $gutter: 60px; // width of the spine column
   @media (min-width: $bp-lg) {
     grid-template-columns: 1.25fr 1fr;
     gap: 3.5rem;
-    align-items: center;
+    align-items: start;
   }
 }
 
@@ -54,7 +54,7 @@ $gutter: 60px; // width of the spine column
   background: #22c574;
   box-shadow: 0 0 10px rgba(34, 197, 116, 0.55);
   transform-origin: top;
-  transition: transform 0.6s $ease;
+  will-change: transform;
 }
 
 .events {
@@ -79,7 +79,7 @@ $gutter: 60px; // width of the spine column
     // each entry spans two rows and starts one row after the previous one,
     // on the other side of the spine: they interleave like a zipper
     grid-row: calc(var(--i) + 1) / span 2;
-    padding-block: 5px;
+    padding-block: 14px;
 
     &.right {
       grid-column: 3;
@@ -120,13 +120,20 @@ $gutter: 60px; // width of the spine column
   }
 }
 
+.nodePassed {
+  background: #158f54;
+  box-shadow:
+    inset 0 0 0 2px #22c574,
+    0 0 0 4px rgba(12, 27, 20, 0.9);
+}
+
 .nodeOn {
   background: #22c574;
   box-shadow:
     inset 0 0 0 2px #22c574,
     0 0 0 4px rgba(12, 27, 20, 0.9),
     0 0 14px rgba(34, 197, 116, 0.8);
-  transform: scale(1.15);
+  transform: scale(1.2);
 }
 
 .entry {
@@ -215,6 +222,8 @@ $gutter: 60px; // width of the spine column
 
   @media (min-width: $bp-lg) {
     order: 0;
+    position: sticky;
+    top: calc(#{$nav-height} + 2.5rem);
   }
 }
 

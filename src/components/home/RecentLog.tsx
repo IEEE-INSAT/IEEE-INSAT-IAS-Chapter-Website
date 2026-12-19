@@ -39,18 +39,116 @@ export interface RecentLogProps {
 }
 
 export default function RecentLog({ events = [] }: RecentLogProps) {
-  const [active, setActive] = useState(0);
-  const intent = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const [scrollActive, setScrollActive] = useState(0);
+  const [hovered, setHovered] = useState<number | null>(null);
+  const hoverIntent = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const spineRef = useRef<HTMLSpanElement | null>(null);
+  const fillRef = useRef<HTMLSpanElement | null>(null);
+  const itemRefs = useRef<(HTMLLIElement | null)[]>([]);
   const count = events.length;
 
-  // Hover intent: only switch when the pointer rests on an event, not while sweeping past.
-  const select = (index: number, immediate = false) => {
-    clearTimeout(intent.current);
-    if (immediate) setActive(index);
-    else intent.current = setTimeout(() => setActive(index), 110);
+  // Hovering a card previews its photo without pulling the scroll-driven green line.
+  const preview = (index: number, immediate = false) => {
+    clearTimeout(hoverIntent.current);
+    if (immediate) setHovered(index);
+    else hoverIntent.current = setTimeout(() => setHovered(index), 90);
   };
-  useEffect(() => () => clearTimeout(intent.current), []);
+  const clearPreview = () => {
+    clearTimeout(hoverIntent.current);
+    setHovered(null);
+  };
+  useEffect(() => () => clearTimeout(hoverIntent.current), []);
 
+  // Scroll-driven timeline: the green spine glides smoothly with frame-rate-independent
+  // damping toward scroll progress and activates whichever event is at the focal line.
+  useEffect(() => {
+    if (count === 0) return undefined;
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let rafId = 0;
+    let currentProgress = 0;
+    let targetProgress = 0;
+    let lastTime = 0;
+
+    const applyProgress = (value: number) => {
+      const fill = fillRef.current;
+      if (fill) fill.style.transform = `scaleY(${value})`;
+    };
+
+    const tick = (now: number) => {
+      rafId = 0;
+      const dt = lastTime ? Math.min(0.05, (now - lastTime) / 1000) : 1 / 60;
+      lastTime = now;
+
+      const diff = targetProgress - currentProgress;
+      if (reducedMotion || Math.abs(diff) < 0.0005) {
+        currentProgress = targetProgress;
+        applyProgress(currentProgress);
+        lastTime = 0;
+        return;
+      }
+
+      // Frame-rate-independent exponential damping (silky on 60Hz & 144Hz)
+      const factor = 1 - Math.exp(-11 * dt);
+      currentProgress += diff * factor;
+      applyProgress(currentProgress);
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    const measure = (snap = false) => {
+      const spine = spineRef.current;
+      if (!spine) return;
+
+      const anchorY = window.innerHeight * 0.46;
+      const spineRect = spine.getBoundingClientRect();
+      const raw = spineRect.height > 0 ? (anchorY - spineRect.top) / spineRect.height : 0;
+      targetProgress = Math.max(0, Math.min(1, raw));
+
+      if (snap || reducedMotion) {
+        currentProgress = targetProgress;
+        applyProgress(currentProgress);
+      } else if (!rafId) {
+        lastTime = 0;
+        rafId = window.requestAnimationFrame(tick);
+      }
+
+      let closestIdx = 0;
+      let closestDist = Infinity;
+      for (let i = 0; i < count; i += 1) {
+        const el = itemRefs.current[i];
+        if (!el) continue;
+        const rect = el.getBoundingClientRect();
+        const centerY = rect.top + rect.height * 0.5;
+        const dist = Math.abs(centerY - anchorY);
+        if (dist < closestDist) {
+          closestDist = dist;
+          closestIdx = i;
+        }
+      }
+      setScrollActive((prev) => {
+        if (prev !== closestIdx) {
+          // User scrolled to a new station: hand photo control back to scroll.
+          clearTimeout(hoverIntent.current);
+          setHovered(null);
+          return closestIdx;
+        }
+        return prev;
+      });
+    };
+
+    const onScroll = () => measure(false);
+
+    measure(true);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
+  }, [count]);
+
+  const active = hovered ?? scrollActive;
   const current = events[active];
   if (!current) return null;
 
@@ -60,37 +158,44 @@ export default function RecentLog({ events = [] }: RecentLogProps) {
     <div className={styles.log}>
       {/* ── Timeline ─────────────────────────────────────────────── */}
       <div className={styles.timeline} style={{ '--n': count } as CSSVars}>
-        <span className={styles.spine} aria-hidden="true">
+        <span ref={spineRef} className={styles.spine} aria-hidden="true">
           <span className={styles.arrow} />
-          {/* fill from the top down to the selected event */}
+          {/* fills continuously with scroll progress */}
           <span
+            ref={fillRef}
             className={styles.spineFill}
-            style={{ transform: `scaleY(${(active + 1) / count})` }}
+            style={{ transform: 'scaleY(0)' }}
           />
         </span>
         <ol className={styles.events}>
           {events.map((event, index) => {
             const date = formatDate(event.date);
-            const isActive = index === active;
+            const isScrollActive = index === scrollActive;
+            const isPassed = index < scrollActive;
+            const isShown = index === active;
             const side = index % 2 === 0 ? styles.right : styles.left;
             const thumb = resolveImageUrl(event.media, 600);
             return (
               <li
                 key={event.id}
+                ref={(el) => {
+                  itemRefs.current[index] = el;
+                }}
                 className={`${styles.event} ${side}`}
                 style={{ '--i': index } as CSSVars}
               >
                 <span
-                  className={`${styles.node} ${isActive ? styles.nodeOn : ''}`}
+                  className={`${styles.node} ${isPassed ? styles.nodePassed : ''} ${isScrollActive ? styles.nodeOn : ''}`}
                   aria-hidden="true"
                 />
                 <Link
                   href="/activities"
-                  className={`${styles.entry} ${isActive ? styles.entryOn : ''}`}
-                  onMouseEnter={() => select(index)}
-                  onMouseLeave={() => clearTimeout(intent.current)}
-                  onFocus={() => select(index, true)}
-                  aria-current={isActive ? 'true' : undefined}
+                  className={`${styles.entry} ${isShown ? styles.entryOn : ''}`}
+                  onMouseEnter={() => preview(index)}
+                  onMouseLeave={clearPreview}
+                  onFocus={() => preview(index, true)}
+                  onBlur={clearPreview}
+                  aria-current={isShown ? 'true' : undefined}
                 >
                   <Screws size={7} inset={8} tilt={6} />
                   {/* phones: the photo rides in the card itself (the print stack is desktop only) */}

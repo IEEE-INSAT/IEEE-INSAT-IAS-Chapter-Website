@@ -3,8 +3,11 @@
 /.pnp
 .pnp.*
 
-# Generated image copies (scripts/make-thumbs.mjs, run before every build)
+# Generated image copies (scripts/make-thumbs.ts, run before every build)
 /public/images/_thumbs/
+
+# Generated from src/workers/serviceworker.ts by `npm run build:sw`
+/public/serviceworker.js
 
 # Next.js & TypeScript
 /.next/

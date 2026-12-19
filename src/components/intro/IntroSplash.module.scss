@@ -1,5 +1,5 @@
 // Opening sequence overlay. Hidden unless the pre-hydration script in
-// app/layout.js marked <html data-intro="on"> (first visit of the session,
+// app/layout.tsx marked <html data-intro="on"> (first visit of the session,
 // no reduced-motion preference, JS enabled).
 
 .overlay {

@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { Inter, Playfair_Display, Space_Grotesk, DM_Sans, JetBrains_Mono, Outfit } from 'next/font/google';
 import ServiceWorkerCleanup from '@/components/ServiceWorkerCleanup';
 import AnimationGate from '@/components/AnimationGate';
+import PageReveal from '@/components/PageReveal';
 import { ThemeProvider } from '@/components/ThemeProvider';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
@@ -117,6 +118,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <ThemeProvider>
           <ServiceWorkerCleanup />
           <AnimationGate />
+          <PageReveal />
           <IntroSplash />
           <Navbar />
           {children}

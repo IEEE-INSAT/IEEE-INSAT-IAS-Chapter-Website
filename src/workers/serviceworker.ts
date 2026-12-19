@@ -1,9 +1,14 @@
+/// <reference lib="webworker" />
 // Self-unregistering service worker to safely clean up the legacy CRA "version-1" SW cache.
-self.addEventListener('install', () => {
-  self.skipWaiting();
+// Compiled to public/serviceworker.js by `npm run build:sw` (classic script, no modules).
+
+const sw = self as unknown as ServiceWorkerGlobalScope;
+
+sw.addEventListener('install', () => {
+  void sw.skipWaiting();
 });
 
-self.addEventListener('activate', (event) => {
+sw.addEventListener('activate', (event: ExtendableEvent) => {
   event.waitUntil(
     (async () => {
       try {
@@ -14,16 +19,16 @@ self.addEventListener('activate', (event) => {
       }
 
       try {
-        await self.registration.unregister();
+        await sw.registration.unregister();
       } catch (_) {
         // Ignore unregister errors
       }
 
       try {
-        const clients = await self.clients.matchAll({ type: 'window' });
+        const clients = await sw.clients.matchAll({ type: 'window' });
         clients.forEach((client) => {
           if ('navigate' in client) {
-            client.navigate(client.url);
+            void (client as WindowClient).navigate(client.url);
           }
         });
       } catch (_) {

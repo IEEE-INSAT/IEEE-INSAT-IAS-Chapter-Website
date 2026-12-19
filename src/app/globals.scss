@@ -80,7 +80,7 @@ body {
   color: var(--text);
   font-family: var(--font-body), system-ui, -apple-system, sans-serif;
   line-height: 1.6;
-  overflow-x: hidden;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   transition: background-color 0.25s ease, color 0.25s ease;
 }
@@ -204,4 +204,34 @@ html[data-intro='on'] [data-intro-target] {
 
 html[data-intro='done'] [data-intro-target]:not([data-intro-landing]) {
   animation: introTargetIn 0.6s ease both;
+}
+
+// Choreographed section & card reveal (components/PageReveal).
+// Uses transitions rather than keyframes so AnimationGate's [data-offscreen]
+// animation-play-state pause never freezes an incoming reveal.
+[data-reveal='hidden'] {
+  opacity: 0;
+  transform: translate3d(0, 24px, 0);
+  will-change: opacity, transform;
+
+  [data-reveal-card] {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+  }
+}
+
+[data-reveal='visible'] {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.68s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
+    transform 0.68s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms);
+
+  [data-reveal-card] {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--reveal-delay, 0ms) + var(--reveal-card-delay, 0ms)),
+      transform 0.6s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--reveal-delay, 0ms) + var(--reveal-card-delay, 0ms));
+  }
 }

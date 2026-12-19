@@ -1,6 +1,6 @@
 // Generates reduced copies of the site photos before every build (`npm run build`
 // runs this as "prebuild"). Pages show photos small (reels, badges, portraits) but
-// were downloading the full-size files; src/lib/media.js now points small slots to
+// were downloading the full-size files; src/lib/media.ts now points small slots to
 // these copies and keeps the originals for the lightbox.
 //
 //   public/images/media/…/photo.webp → public/images/_thumbs/sm/media/…/photo.webp (560px)
@@ -11,21 +11,31 @@
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 
+interface SharpPipeline {
+  rotate(): SharpPipeline;
+  resize(options: { width: number; withoutEnlargement?: boolean }): SharpPipeline;
+  webp(options: { quality: number }): SharpPipeline;
+  toFile(file: string): Promise<unknown>;
+}
+type SharpFn = (input: string) => SharpPipeline;
+
 const ROOT = path.resolve('public/images');
 const OUT = path.join(ROOT, '_thumbs');
-const FOLDERS = ['media', 'officers'];
-const SIZES = { sm: 560, md: 1100 };
+const FOLDERS: readonly string[] = ['media', 'officers'];
+const SIZES: Record<string, number> = { sm: 560, md: 1100 };
 const EXT = /\.(webp|jpe?g|png)$/i;
 
-let sharp = null;
+let sharp: SharpFn | null = null;
 try {
-  sharp = (await import('sharp')).default;
+  const sharpPkg: string = 'sharp';
+  const mod = (await import(sharpPkg)) as { default?: SharpFn };
+  sharp = mod.default ?? null;
 } catch {
   console.warn('[thumbs] sharp not available: copying originals instead');
 }
 
-async function* walk(dir) {
-  let entries = [];
+async function* walk(dir: string): AsyncGenerator<string> {
+  let entries: import('node:fs').Dirent[] = [];
   try {
     entries = await fs.readdir(dir, { withFileTypes: true });
   } catch {
@@ -38,7 +48,7 @@ async function* walk(dir) {
   }
 }
 
-const mtime = async (file) => {
+const mtime = async (file: string): Promise<number> => {
   try {
     return (await fs.stat(file)).mtimeMs;
   } catch {
